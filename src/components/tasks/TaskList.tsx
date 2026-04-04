@@ -12,7 +12,7 @@ import { Task, TaskCategory, TaskPriority, FloatingTaskType } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface TaskListProps {
-  title: string
+  title: string | React.ReactNode
   tasks: Task[]
   onTaskComplete: (taskId: string) => void
   onAddTask?: () => void

@@ -17,6 +17,7 @@ import { AuthProvider, useAuth } from './components/auth/AuthContext'
 import { AuthScreen } from './components/auth/AuthScreen'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip'
 import { CareAndRestPanel } from './components/care/CareAndRestPanel'
 import { FutureSelfNoteDialog } from './components/care/FutureSelfNoteDialog'
 import { HelpRequestDialog } from './components/care/HelpRequestDialog'
@@ -579,57 +580,92 @@ function GameApp() {
           </DropdownMenu>
         </div>
 
-        <Tabs defaultValue="tasks" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 mb-6">
-            <TabsTrigger value="tasks">
-              <ListChecks className="mr-2" />
-              Tasks
-            </TabsTrigger>
-            <TabsTrigger value="care">
-              <HandHeart className="mr-2" />
-              Yecwementwe̓cwi7e
-            </TabsTrigger>
-            <TabsTrigger value="pod">
-              <Users className="mr-2" />
-              Pod
-            </TabsTrigger>
-            <TabsTrigger value="character">
-              <User className="mr-2" />
-              Character
-            </TabsTrigger>
-            <TabsTrigger value="combat">
-              <Sword className="mr-2" />
-              Combat
-            </TabsTrigger>
-          </TabsList>
+        <TooltipProvider>
+          <Tabs defaultValue="tasks" className="w-full">
+            <TabsList className="grid w-full grid-cols-5 mb-6">
+              <TabsTrigger value="tasks">
+                <ListChecks className="mr-2" />
+                Tasks
+              </TabsTrigger>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TabsTrigger value="care">
+                    <HandHeart className="mr-2" />
+                    Yecwementwe̓cwi7e
+                  </TabsTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Care & Rest</p>
+                </TooltipContent>
+              </Tooltip>
+              <TabsTrigger value="pod">
+                <Users className="mr-2" />
+                Pod
+              </TabsTrigger>
+              <TabsTrigger value="character">
+                <User className="mr-2" />
+                Character
+              </TabsTrigger>
+              <TabsTrigger value="combat">
+                <Sword className="mr-2" />
+                Combat
+              </TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="tasks" className="space-y-6">
-            <TaskList
-              title={`📋 My Daily Tasks (${getTodayDateString()})`}
-              tasks={dailyTaskList?.tasks || []}
-              onTaskComplete={(taskId) => handleTaskComplete(taskId, 'individual')}
-              onAddTask={() => setCreateTaskDialog({ open: true, type: 'individual' })}
-              canAddTasks
-            />
+            <TabsContent value="tasks" className="space-y-6">
+              <TaskList
+                title={
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="cursor-help">📋 knucwetsút ({getTodayDateString()})</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>My Daily Tasks</p>
+                    </TooltipContent>
+                  </Tooltip>
+                }
+                tasks={dailyTaskList?.tasks || []}
+                onTaskComplete={(taskId) => handleTaskComplete(taskId, 'individual')}
+                onAddTask={() => setCreateTaskDialog({ open: true, type: 'individual' })}
+                canAddTasks
+              />
 
-            <TaskList
-              title="🤝 Pod Tasks"
-              tasks={pod.communalTasks}
-              onTaskComplete={(taskId) => handleTaskComplete(taskId, 'communal')}
-              onAddTask={() => setCreateTaskDialog({ open: true, type: 'communal' })}
-              canAddTasks
-              showCompletedBy
-            />
+              <TaskList
+                title={
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="cursor-help">🤝 Pod knucwetwécw</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Pod Tasks</p>
+                    </TooltipContent>
+                  </Tooltip>
+                }
+                tasks={pod.communalTasks}
+                onTaskComplete={(taskId) => handleTaskComplete(taskId, 'communal')}
+                onAddTask={() => setCreateTaskDialog({ open: true, type: 'communal' })}
+                canAddTasks
+                showCompletedBy
+              />
 
-            <TaskList
-              title="📅 Floating Tasks (Meals & Events)"
-              tasks={pod.floatingTasks}
-              onTaskComplete={(taskId) => handleTaskComplete(taskId, 'floating')}
-              onAddTask={() => setCreateTaskDialog({ open: true, type: 'floating' })}
-              canAddTasks
-              showCompletedBy
-            />
-          </TabsContent>
+              <TaskList
+                title={
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="cursor-help">📅 xqe7twécw</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Floating Tasks (Meals & Events)</p>
+                    </TooltipContent>
+                  </Tooltip>
+                }
+                tasks={pod.floatingTasks}
+                onTaskComplete={(taskId) => handleTaskComplete(taskId, 'floating')}
+                onAddTask={() => setCreateTaskDialog({ open: true, type: 'floating' })}
+                canAddTasks
+                showCompletedBy
+              />
+            </TabsContent>
 
           <TabsContent value="care">
             <CareAndRestPanel
@@ -655,34 +691,35 @@ function GameApp() {
             <CharacterStats character={character} />
           </TabsContent>
 
-          <TabsContent value="combat">
-            {currentEnemy ? (
-              <CombatArena
-                character={character}
-                enemy={currentEnemy}
-                playerTurn={playerTurn}
-                defending={defending}
-                combatLog={combatLog}
-                onAttack={playerAttack}
-                onDefend={playerDefend}
-                onUseItem={playerUseItem}
-                onFlee={playerFlee}
-              />
-            ) : (
-              <div className="text-center py-16">
-                <Sword size={64} className="mx-auto mb-4 text-primary" weight="duotone" />
-                <h2 className="text-3xl font-bold mb-4">Ready for Battle?</h2>
-                <p className="text-muted-foreground body-text mb-8 max-w-md mx-auto">
-                  Test your strength against the creatures of the realm
-                </p>
-                <Button onClick={startCombat} size="lg">
-                  <Sword className="mr-2" />
-                  Find Enemy
-                </Button>
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="combat">
+              {currentEnemy ? (
+                <CombatArena
+                  character={character}
+                  enemy={currentEnemy}
+                  playerTurn={playerTurn}
+                  defending={defending}
+                  combatLog={combatLog}
+                  onAttack={playerAttack}
+                  onDefend={playerDefend}
+                  onUseItem={playerUseItem}
+                  onFlee={playerFlee}
+                />
+              ) : (
+                <div className="text-center py-16">
+                  <Sword size={64} className="mx-auto mb-4 text-primary" weight="duotone" />
+                  <h2 className="text-3xl font-bold mb-4">Ready for Battle?</h2>
+                  <p className="text-muted-foreground body-text mb-8 max-w-md mx-auto">
+                    Test your strength against the creatures of the realm
+                  </p>
+                  <Button onClick={startCombat} size="lg">
+                    <Sword className="mr-2" />
+                    Find Enemy
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </TooltipProvider>
       </div>
 
       {createTaskDialog && (
