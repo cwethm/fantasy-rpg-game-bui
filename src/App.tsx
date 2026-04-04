@@ -28,9 +28,11 @@ function GameApp() {
   const { user, logout } = useAuth()
   
   const [character, setCharacter] = useKV<Character | null>(`rpg-character-${user?.id}`, null)
-  const [pod, setPod] = useKV<Pod | null>(`user-pod-${user?.id}`, null)
+  const [userPodInviteCode, setUserPodInviteCode] = useKV<string | null>(`user-pod-invite-${user?.id}`, null)
   const [allPods, setAllPods] = useKV<Record<string, Pod>>('all-pods', {})
   const [dailyTaskList, setDailyTaskList] = useKV<DailyTaskList | null>(`daily-task-list-${user?.id}`, null)
+  
+  const pod = userPodInviteCode && allPods ? allPods[userPodInviteCode] : null
   
   const [currentEnemy, setCurrentEnemy] = useState<Enemy | null>(null)
   const [playerTurn, setPlayerTurn] = useState(true)
@@ -51,7 +53,7 @@ function GameApp() {
   }, [character, dailyTaskList, setDailyTaskList, userId])
 
   const handlePodCreated = (newPod: Pod) => {
-    setPod(newPod)
+    setUserPodInviteCode(newPod.inviteCode)
     setAllPods(prev => ({ ...prev, [newPod.inviteCode]: newPod }))
     toast.success(`Pod "${newPod.name}" created!`)
   }
@@ -102,13 +104,13 @@ function GameApp() {
         ]
       }
       setAllPods(prev => ({ ...prev, [inviteCode]: updatedPod }))
-      setPod(updatedPod)
+      setUserPodInviteCode(inviteCode)
       toast.success(`Joined "${targetPod.name}"!`)
     }
   }
 
   const handleApproveMember = (requestUserId: string) => {
-    if (!pod) return
+    if (!pod || !userPodInviteCode) return
     
     const request = pod.pendingRequests.find(r => r.userId === requestUserId)
     if (!request) return
@@ -129,21 +131,19 @@ function GameApp() {
       pendingRequests: pod.pendingRequests.filter(r => r.userId !== requestUserId)
     }
     
-    setPod(updatedPod)
-    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
     toast.success(`${request.userName} approved!`)
   }
 
   const handleRejectMember = (requestUserId: string) => {
-    if (!pod) return
+    if (!pod || !userPodInviteCode) return
     
     const updatedPod = {
       ...pod,
       pendingRequests: pod.pendingRequests.filter(r => r.userId !== requestUserId)
     }
     
-    setPod(updatedPod)
-    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
     toast.info('Request rejected')
   }
 
@@ -154,7 +154,7 @@ function GameApp() {
     needForTomorrow?: string,
     visibility?: 'private' | 'pod' | 'specific-member'
   ) => {
-    if (!character || !pod) return
+    if (!character || !pod || !userPodInviteCode) return
 
     const note = createFutureSelfNote(
       userId,
@@ -177,8 +177,7 @@ function GameApp() {
       updatedPod.energyShards = pod.energyShards + 1
     }
 
-    setPod(updatedPod)
-    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
     
     setCharacter(prev => prev ? {
       ...prev,
@@ -194,7 +193,7 @@ function GameApp() {
     description: string,
     note?: string
   ) => {
-    if (!character || !pod) return
+    if (!character || !pod || !userPodInviteCode) return
 
     const request = createHelpRequest(
       userId,
@@ -208,11 +207,11 @@ function GameApp() {
 
     const updatedPod = {
       ...pod,
-      helpRequests: [...(pod.helpRequests || []), request]
+      helpRequests: [...(pod.helpRequests || []), request],
+      pridePower: pod.pridePower + calculateCareRewards('ask-for-help', !!note).pridePower
     }
 
-    setPod(updatedPod)
-    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
     
     const rewards = calculateCareRewards('ask-for-help', !!note)
     setCharacter(prev => prev ? {
@@ -221,13 +220,11 @@ function GameApp() {
       xp: prev.xp + rewards.xp
     } : null)
 
-    updatedPod.pridePower = pod.pridePower + rewards.pridePower
-
     toast.success(`Help request sent! +${rewards.heartBeams} HeartBeams`)
   }
 
   const handleFulfillHelp = (requestId: string) => {
-    if (!character || !pod) return
+    if (!character || !pod || !userPodInviteCode) return
 
     const request = (pod.helpRequests || []).find(r => r.id === requestId)
     if (!request || request.userId === userId) return
@@ -249,8 +246,7 @@ function GameApp() {
       pridePower: pod.pridePower + rewards.pod.pridePower
     }
 
-    setPod(updatedPod)
-    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
     
     setCharacter(prev => prev ? {
       ...prev,
@@ -277,20 +273,12 @@ function GameApp() {
         ...prev,
         tasks: [...prev.tasks, newTask]
       } : null)
-    } else if (createTaskDialog.type === 'communal' && pod) {
-      const updatedPod = {
-        ...pod,
-        communalTasks: [...pod.communalTasks, newTask]
-      }
-      setPod(updatedPod)
-      setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
-    } else if (createTaskDialog.type === 'floating' && pod) {
-      const updatedPod = {
-        ...pod,
-        floatingTasks: [...pod.floatingTasks, newTask]
-      }
-      setPod(updatedPod)
-      setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    } else if ((createTaskDialog.type === 'communal' || createTaskDialog.type === 'floating') && pod && userPodInviteCode) {
+      const updatedPod = createTaskDialog.type === 'communal' 
+        ? { ...pod, communalTasks: [...pod.communalTasks, newTask] }
+        : { ...pod, floatingTasks: [...pod.floatingTasks, newTask] }
+      
+      setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
     }
 
     toast.success('Task created!')
@@ -310,25 +298,17 @@ function GameApp() {
           tasks: prev.tasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t)
         } : null)
       }
-    } else if (listType === 'communal' && pod) {
-      task = pod.communalTasks.find(t => t.id === taskId)
+    } else if ((listType === 'communal' || listType === 'floating') && pod && userPodInviteCode) {
+      task = listType === 'communal' 
+        ? pod.communalTasks.find(t => t.id === taskId)
+        : pod.floatingTasks.find(t => t.id === taskId)
+        
       if (task && !task.completed) {
-        const updatedPod = {
-          ...pod,
-          communalTasks: pod.communalTasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t)
-        }
-        setPod(updatedPod)
-        setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
-      }
-    } else if (listType === 'floating' && pod) {
-      task = pod.floatingTasks.find(t => t.id === taskId)
-      if (task && !task.completed) {
-        const updatedPod = {
-          ...pod,
-          floatingTasks: pod.floatingTasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t)
-        }
-        setPod(updatedPod)
-        setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+        const updatedPod = listType === 'communal'
+          ? { ...pod, communalTasks: pod.communalTasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t) }
+          : { ...pod, floatingTasks: pod.floatingTasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t) }
+        
+        setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
       }
     }
 
