@@ -192,7 +192,6 @@ export interface PodMember {
   userId: string
   userName: string
   userAvatar?: string
-  userAvatar?: string
   joinedAt: string
   role: 'owner' | 'member'
   approved: boolean
@@ -200,7 +199,7 @@ export interface PodMember {
 
 export interface PodInviteRequest {
   userId: string
-  userAvatar?: string
+  userName: string
   userAvatar?: string
   requestedAt: string
 }
@@ -208,7 +207,6 @@ export interface Pod {
   id: string
   name: string
   inviteCode: string
-  requiresApproval: boolean
   requiresApproval: boolean
   members: PodMember[]
   pendingRequests: PodInviteRequest[]

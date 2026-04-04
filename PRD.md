@@ -54,12 +54,12 @@ This is a hybrid productivity/RPG/wellness system with multi-user authentication
 - **Progression**: Create task → Assign category/priority → Complete task OR preserve resources → Earn gold & XP OR HeartBeams & Pride Power → Character grows stronger
 - **Success criteria**: Tasks persist, completion awards correct gold/XP, care actions award HeartBeams/Pride Power, routines track streaks, all data visualized in charts
 
-### Rest & Care Mechanics (NEW)
-- **Functionality**: Future Self Notes system for leaving compassionate messages; Help Request system for pod support; care action rewards for wise rest, resource preservation, and asking for/giving help
-- **Purpose**: Prevent burnout, reward sustainable choices, strengthen pod bonds through vulnerability and mutual care
-- **Trigger**: User chooses care action (preserve resources, ask for help, write future-self note) instead of or alongside task completion
-- **Progression**: Recognize limit → Choose care action → Write note or request help → Receive HeartBeams/Pride Power → Pod gains Energy Shards → Sustainable strength grows
-- **Success criteria**: Care actions feel meaningful not punitive, rewards balanced with task completion, pod support visible, notes preserved and accessible
+### Rest & Care Mechanics (FULLY IMPLEMENTED)
+- **Functionality**: Future Self Notes system for leaving compassionate messages; Help Request system for pod support; care action rewards for wise rest, resource preservation, and asking for/giving help; dedicated "Care & Rest" tab in UI
+- **Purpose**: Prevent burnout, reward sustainable choices, strengthen pod bonds through vulnerability and mutual care, shift philosophy from "good players always do more" to "wise players learn when to act, when to rest, and when to lean on the pod"
+- **Trigger**: User navigates to Care & Rest tab and chooses care action (write note or request help) instead of or alongside task completion
+- **Progression**: Recognize limit → Visit Care & Rest tab → Write future-self note or request help → Receive HeartBeams/Pride Power → Pod-mates respond → Pod gains Energy Shards → Sustainable strength grows
+- **Success criteria**: Care actions feel meaningful not punitive, rewards balanced with task completion, pod support visible, notes and help requests preserved and accessible, UI makes care actions discoverable and celebrated
 
 ### Sustainable Strength Resources
 - **Functionality**: HeartBeams (personal care resource), Energy Shards (pod collaboration resource), Pride Power (pod wisdom resource) earned through care actions

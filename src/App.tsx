@@ -12,11 +12,16 @@ import { CharacterStats } from './components/game/CharacterStats'
 import { CombatArena } from './components/game/CombatArena'
 import { isMemberOfPod, shouldCreateNewDailyList, createDailyTaskList, getTodayDateString } from './lib/podUtils'
 import { getRandomEnemy, calculateMaxHP, calculateMaxMana, calculateXPForLevel } from './lib/gameData'
-import { ListChecks, Users, Sword, User, SignOut } from '@phosphor-icons/react'
+import { ListChecks, Users, Sword, User, SignOut, HandHeart } from '@phosphor-icons/react'
 import { AuthProvider, useAuth } from './components/auth/AuthContext'
 import { AuthScreen } from './components/auth/AuthScreen'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar'
+import { CareAndRestPanel } from './components/care/CareAndRestPanel'
+import { FutureSelfNoteDialog } from './components/care/FutureSelfNoteDialog'
+import { HelpRequestDialog } from './components/care/HelpRequestDialog'
+import { createFutureSelfNote, createHelpRequest, calculateCareRewards, calculateHelpFulfillmentRewards } from './lib/careUtils'
+import { CareActionType, HelpType } from './lib/types'
 
 function GameApp() {
   const { user, logout } = useAuth()
@@ -32,6 +37,8 @@ function GameApp() {
   const [combatLog, setCombatLog] = useState<{ id: string; message: string; type: 'player' | 'enemy' | 'system' }[]>([])
   
   const [createTaskDialog, setCreateTaskDialog] = useState<{ open: boolean; type: 'individual' | 'communal' | 'floating' } | null>(null)
+  const [noteDialog, setNoteDialog] = useState(false)
+  const [helpDialog, setHelpDialog] = useState(false)
   
   const userId = character?.id || 'temp-user'
   const userName = character?.name || 'Player'
@@ -137,6 +144,120 @@ function GameApp() {
     setPod(updatedPod)
     setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
     toast.info('Request rejected')
+  }
+
+  const handleCreateNote = (
+    noteText: string,
+    reasonType: CareActionType,
+    moodTag?: string,
+    needForTomorrow?: string,
+    visibility?: 'private' | 'pod' | 'specific-member'
+  ) => {
+    if (!character || !pod) return
+
+    const note = createFutureSelfNote(
+      userId,
+      userName,
+      noteText,
+      reasonType,
+      undefined,
+      moodTag,
+      needForTomorrow,
+      visibility
+    )
+
+    const updatedPod = {
+      ...pod,
+      futureSelfNotes: [...pod.futureSelfNotes, note],
+      pridePower: pod.pridePower + note.pridePowerReward
+    }
+
+    if (visibility !== 'private') {
+      updatedPod.energyShards = pod.energyShards + 1
+    }
+
+    setPod(updatedPod)
+    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    
+    setCharacter(prev => prev ? {
+      ...prev,
+      heartBeams: prev.heartBeams + note.heartBeamReward,
+      xp: prev.xp + 5
+    } : null)
+
+    toast.success(`Note created! +${note.heartBeamReward} HeartBeams, +${note.pridePowerReward} Pride Power`)
+  }
+
+  const handleCreateHelpRequest = (
+    requestType: HelpType,
+    description: string,
+    note?: string
+  ) => {
+    if (!character || !pod) return
+
+    const request = createHelpRequest(
+      userId,
+      userName,
+      requestType,
+      description,
+      user?.avatar,
+      undefined,
+      note
+    )
+
+    const updatedPod = {
+      ...pod,
+      helpRequests: [...pod.helpRequests, request]
+    }
+
+    setPod(updatedPod)
+    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    
+    const rewards = calculateCareRewards('ask-for-help', !!note)
+    setCharacter(prev => prev ? {
+      ...prev,
+      heartBeams: prev.heartBeams + rewards.heartBeams,
+      xp: prev.xp + rewards.xp
+    } : null)
+
+    updatedPod.pridePower = pod.pridePower + rewards.pridePower
+
+    toast.success(`Help request sent! +${rewards.heartBeams} HeartBeams`)
+  }
+
+  const handleFulfillHelp = (requestId: string) => {
+    if (!character || !pod) return
+
+    const request = pod.helpRequests.find(r => r.id === requestId)
+    if (!request || request.userId === userId) return
+
+    const updatedRequest = {
+      ...request,
+      status: 'fulfilled' as const,
+      responderId: userId,
+      responderName: userName,
+      respondedAt: new Date().toISOString()
+    }
+
+    const rewards = calculateHelpFulfillmentRewards()
+    
+    const updatedPod = {
+      ...pod,
+      helpRequests: pod.helpRequests.map(r => r.id === requestId ? updatedRequest : r),
+      energyShards: pod.energyShards + rewards.pod.energyShards,
+      pridePower: pod.pridePower + rewards.pod.pridePower
+    }
+
+    setPod(updatedPod)
+    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    
+    setCharacter(prev => prev ? {
+      ...prev,
+      heartBeams: prev.heartBeams + rewards.helper.heartBeams,
+      xp: prev.xp + rewards.helper.xp
+    } : null)
+
+    toast.success(`You answered ${request.userName}'s call for help! +${rewards.helper.heartBeams} HeartBeams, +${rewards.pod.energyShards} Energy Shards`)
   }
 
   const handleCreateTask = (taskData: Omit<Task, 'id' | 'completed' | 'createdBy'>) => {
@@ -459,10 +580,14 @@ function GameApp() {
         </div>
 
         <Tabs defaultValue="tasks" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+          <TabsList className="grid w-full grid-cols-5 mb-6">
             <TabsTrigger value="tasks">
               <ListChecks className="mr-2" />
               Tasks
+            </TabsTrigger>
+            <TabsTrigger value="care">
+              <HandHeart className="mr-2" />
+              Care & Rest
             </TabsTrigger>
             <TabsTrigger value="pod">
               <Users className="mr-2" />
@@ -503,6 +628,17 @@ function GameApp() {
               onAddTask={() => setCreateTaskDialog({ open: true, type: 'floating' })}
               canAddTasks
               showCompletedBy
+            />
+          </TabsContent>
+
+          <TabsContent value="care">
+            <CareAndRestPanel
+              pod={pod}
+              currentUserId={userId}
+              currentUserName={userName}
+              onFulfillHelp={handleFulfillHelp}
+              onCreateNote={() => setNoteDialog(true)}
+              onRequestHelp={() => setHelpDialog(true)}
             />
           </TabsContent>
 
@@ -557,6 +693,18 @@ function GameApp() {
           taskType={createTaskDialog.type}
         />
       )}
+
+      <FutureSelfNoteDialog
+        open={noteDialog}
+        onOpenChange={setNoteDialog}
+        onCreateNote={handleCreateNote}
+      />
+
+      <HelpRequestDialog
+        open={helpDialog}
+        onOpenChange={setHelpDialog}
+        onCreateRequest={handleCreateHelpRequest}
+      />
 
       <Toaster position="top-center" />
     </div>
