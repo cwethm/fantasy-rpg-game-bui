@@ -168,7 +168,7 @@ function GameApp() {
 
     const updatedPod = {
       ...pod,
-      futureSelfNotes: [...pod.futureSelfNotes, note],
+      futureSelfNotes: [...(pod.futureSelfNotes || []), note],
       pridePower: pod.pridePower + note.pridePowerReward
     }
 
@@ -207,7 +207,7 @@ function GameApp() {
 
     const updatedPod = {
       ...pod,
-      helpRequests: [...pod.helpRequests, request]
+      helpRequests: [...(pod.helpRequests || []), request]
     }
 
     setPod(updatedPod)
@@ -228,7 +228,7 @@ function GameApp() {
   const handleFulfillHelp = (requestId: string) => {
     if (!character || !pod) return
 
-    const request = pod.helpRequests.find(r => r.id === requestId)
+    const request = (pod.helpRequests || []).find(r => r.id === requestId)
     if (!request || request.userId === userId) return
 
     const updatedRequest = {
@@ -243,7 +243,7 @@ function GameApp() {
     
     const updatedPod = {
       ...pod,
-      helpRequests: pod.helpRequests.map(r => r.id === requestId ? updatedRequest : r),
+      helpRequests: (pod.helpRequests || []).map(r => r.id === requestId ? updatedRequest : r),
       energyShards: pod.energyShards + rewards.pod.energyShards,
       pridePower: pod.pridePower + rewards.pod.pridePower
     }

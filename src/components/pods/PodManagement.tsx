@@ -17,8 +17,8 @@ interface PodManagementProps {
 
 export function PodManagement({ pod, currentUserId, onApproveMember, onRejectMember }: PodManagementProps) {
   const [showInviteDialog, setShowInviteDialog] = useState(false)
-  const isOwner = pod.members.find(m => m.userId === currentUserId)?.role === 'owner'
-  const hasPendingRequests = pod.pendingRequests.length > 0
+  const isOwner = (pod.members || []).find(m => m.userId === currentUserId)?.role === 'owner'
+  const hasPendingRequests = (pod.pendingRequests || []).length > 0
 
   const copyInviteCode = () => {
     navigator.clipboard.writeText(pod.inviteCode)
@@ -32,7 +32,7 @@ export function PodManagement({ pod, currentUserId, onApproveMember, onRejectMem
           <div>
             <h2 className="text-2xl font-bold mb-1">{pod.name}</h2>
             <p className="text-sm text-muted-foreground">
-              {pod.members.filter(m => m.approved).length} {pod.members.filter(m => m.approved).length === 1 ? 'member' : 'members'}
+              {(pod.members || []).filter(m => m.approved).length} {(pod.members || []).filter(m => m.approved).length === 1 ? 'member' : 'members'}
             </p>
           </div>
           <Button onClick={() => setShowInviteDialog(true)} variant="outline">
@@ -45,10 +45,10 @@ export function PodManagement({ pod, currentUserId, onApproveMember, onRejectMem
           <div className="mb-6 p-4 bg-accent/10 border border-accent/30 rounded-lg">
             <h3 className="font-semibold mb-3 flex items-center gap-2">
               <Users size={20} />
-              Pending Requests ({pod.pendingRequests.length})
+              Pending Requests ({(pod.pendingRequests || []).length})
             </h3>
             <div className="space-y-2">
-              {pod.pendingRequests.map((request) => (
+              {(pod.pendingRequests || []).map((request) => (
                 <div key={request.userId} className="flex items-center justify-between p-3 bg-background rounded-lg">
                   <div className="flex items-center gap-3">
                     <Avatar>
@@ -87,7 +87,7 @@ export function PodManagement({ pod, currentUserId, onApproveMember, onRejectMem
 
         <div className="space-y-2">
           <h3 className="font-semibold mb-3">Members</h3>
-          {pod.members
+          {(pod.members || [])
             .filter(m => m.approved)
             .map((member) => (
               <div key={member.userId} className="flex items-center justify-between p-3 bg-muted/20 rounded-lg">

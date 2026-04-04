@@ -17,8 +17,8 @@ interface CareAndRestPanelProps {
 }
 
 export function CareAndRestPanel({ pod, currentUserId, currentUserName, onFulfillHelp, onCreateNote, onRequestHelp }: CareAndRestPanelProps) {
-  const openHelpRequests = pod.helpRequests.filter(r => r.status === 'open')
-  const myNotes = pod.futureSelfNotes.filter(n => n.userId === currentUserId || n.visibility === 'pod')
+  const openHelpRequests = (pod.helpRequests || []).filter(r => r.status === 'open')
+  const myNotes = (pod.futureSelfNotes || []).filter(n => n.userId === currentUserId || n.visibility === 'pod')
   
   return (
     <div className="grid gap-6 md:grid-cols-2">
