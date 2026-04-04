@@ -582,14 +582,28 @@ function GameApp() {
                 <Users className="mr-2" />
                 Pod
               </TabsTrigger>
-              <TabsTrigger value="character">
-                <User className="mr-2" />
-                Character
-              </TabsTrigger>
-              <TabsTrigger value="combat">
-                <Sword className="mr-2" />
-                Combat
-              </TabsTrigger>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TabsTrigger value="character">
+                    <User className="mr-2" />
+                    re tséwe7
+                  </TabsTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Character</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TabsTrigger value="combat">
+                    <Sword className="mr-2" />
+                    stsq̓eletwecw
+                  </TabsTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Combat</p>
+                </TooltipContent>
+              </Tooltip>
             </TabsList>
 
             <TabsContent value="tasks" className="space-y-6">
