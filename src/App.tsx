@@ -1,39 +1,218 @@
 import { useEffect, useState } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Toaster, toast } from 'sonner'
-import { Character, Enemy, GameState, CombatLog, Item } from './lib/types'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs'
+import { Button } from './components/ui/button'
+import { Character, Pod, Task, DailyTaskList, Enemy } from './lib/types'
 import { CharacterCreation } from './components/game/CharacterCreation'
+import { PodSetup } from './components/pods/PodSetup'
+import { PodManagement } from './components/pods/PodManagement'
+import { TaskList, CreateTaskDialog } from './components/tasks/TaskList'
 import { CharacterStats } from './components/game/CharacterStats'
 import { CombatArena } from './components/game/CombatArena'
-import { Button } from './components/ui/button'
-import { Card } from './components/ui/card'
-import { Separator } from './components/ui/separator'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './components/ui/dialog'
-import { Badge } from './components/ui/badge'
-import { 
-  getRandomEnemy, 
-  getRandomLoot, 
-  calculateDamage, 
-  calculateMaxHP, 
-  calculateMaxMana,
-  calculateXPForLevel 
-} from './lib/gameData'
-import { Sword, Backpack } from '@phosphor-icons/react'
+import { isMemberOfPod, shouldCreateNewDailyList, createDailyTaskList, getTodayDateString } from './lib/podUtils'
+import { getRandomEnemy, calculateMaxHP, calculateMaxMana, calculateXPForLevel } from './lib/gameData'
+import { ListChecks, Users, Sword, User, CalendarDots } from '@phosphor-icons/react'
 
 function App() {
   const [character, setCharacter] = useKV<Character | null>('rpg-character', null)
+  const [pod, setPod] = useKV<Pod | null>('user-pod', null)
+  const [allPods, setAllPods] = useKV<Record<string, Pod>>('all-pods', {})
+  const [dailyTaskList, setDailyTaskList] = useKV<DailyTaskList | null>('daily-task-list', null)
+  
   const [currentEnemy, setCurrentEnemy] = useState<Enemy | null>(null)
   const [playerTurn, setPlayerTurn] = useState(true)
   const [defending, setDefending] = useState(false)
-  const [combatLog, setCombatLog] = useState<CombatLog[]>([])
-  const [victoryDialog, setVictoryDialog] = useState(false)
-  const [defeatDialog, setDefeatDialog] = useState(false)
-  const [lootReceived, setLootReceived] = useState<Item | null>(null)
+  const [combatLog, setCombatLog] = useState<{ id: string; message: string; type: 'player' | 'enemy' | 'system' }[]>([])
+  
+  const [createTaskDialog, setCreateTaskDialog] = useState<{ open: boolean; type: 'individual' | 'communal' | 'floating' } | null>(null)
+  
+  const userId = character?.id || 'temp-user'
+  const userName = character?.name || 'Player'
 
-  const inCombat = currentEnemy !== null
+  useEffect(() => {
+    if (character && (!dailyTaskList || shouldCreateNewDailyList(dailyTaskList))) {
+      setDailyTaskList(createDailyTaskList(userId, getTodayDateString()))
+    }
+  }, [character, dailyTaskList, setDailyTaskList, userId])
 
-  const addLog = (message: string, type: 'player' | 'enemy' | 'system') => {
-    setCombatLog(prev => [...prev, { id: `log-${Date.now()}-${Math.random()}`, message, type }])
+  const handlePodCreated = (newPod: Pod) => {
+    setPod(newPod)
+    setAllPods(prev => ({ ...prev, [newPod.inviteCode]: newPod }))
+    toast.success(`Pod "${newPod.name}" created!`)
+  }
+
+  const handlePodJoined = async (inviteCode: string) => {
+    if (!allPods) {
+      toast.error('Pod system not initialized')
+      return
+    }
+    
+    const targetPod = allPods[inviteCode]
+    if (!targetPod) {
+      toast.error('Pod not found. Check the invite code.')
+      return
+    }
+
+    if (isMemberOfPod(targetPod, userId)) {
+      toast.error('You are already a member of this pod!')
+      return
+    }
+
+    if (targetPod.requiresApproval) {
+      const updatedPod = {
+        ...targetPod,
+        pendingRequests: [
+          ...targetPod.pendingRequests,
+          {
+            userId,
+            userName,
+            requestedAt: new Date().toISOString()
+          }
+        ]
+      }
+      setAllPods(prev => ({ ...prev, [inviteCode]: updatedPod }))
+      toast.success('Join request sent! Waiting for approval.')
+    } else {
+      const updatedPod = {
+        ...targetPod,
+        members: [
+          ...targetPod.members,
+          {
+            userId,
+            userName,
+            joinedAt: new Date().toISOString(),
+            role: 'member' as const,
+            approved: true
+          }
+        ]
+      }
+      setAllPods(prev => ({ ...prev, [inviteCode]: updatedPod }))
+      setPod(updatedPod)
+      toast.success(`Joined "${targetPod.name}"!`)
+    }
+  }
+
+  const handleApproveMember = (requestUserId: string) => {
+    if (!pod) return
+    
+    const request = pod.pendingRequests.find(r => r.userId === requestUserId)
+    if (!request) return
+
+    const updatedPod = {
+      ...pod,
+      members: [
+        ...pod.members,
+        {
+          userId: request.userId,
+          userName: request.userName,
+          userAvatar: request.userAvatar,
+          joinedAt: new Date().toISOString(),
+          role: 'member' as const,
+          approved: true
+        }
+      ],
+      pendingRequests: pod.pendingRequests.filter(r => r.userId !== requestUserId)
+    }
+    
+    setPod(updatedPod)
+    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    toast.success(`${request.userName} approved!`)
+  }
+
+  const handleRejectMember = (requestUserId: string) => {
+    if (!pod) return
+    
+    const updatedPod = {
+      ...pod,
+      pendingRequests: pod.pendingRequests.filter(r => r.userId !== requestUserId)
+    }
+    
+    setPod(updatedPod)
+    setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    toast.info('Request rejected')
+  }
+
+  const handleCreateTask = (taskData: Omit<Task, 'id' | 'completed' | 'createdBy'>) => {
+    if (!character || !createTaskDialog) return
+
+    const newTask: Task = {
+      ...taskData,
+      id: `task-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      completed: false,
+      createdBy: userId,
+      podId: pod?.id
+    }
+
+    if (createTaskDialog.type === 'individual' && dailyTaskList) {
+      setDailyTaskList(prev => prev ? {
+        ...prev,
+        tasks: [...prev.tasks, newTask]
+      } : null)
+    } else if (createTaskDialog.type === 'communal' && pod) {
+      const updatedPod = {
+        ...pod,
+        communalTasks: [...pod.communalTasks, newTask]
+      }
+      setPod(updatedPod)
+      setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    } else if (createTaskDialog.type === 'floating' && pod) {
+      const updatedPod = {
+        ...pod,
+        floatingTasks: [...pod.floatingTasks, newTask]
+      }
+      setPod(updatedPod)
+      setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+    }
+
+    toast.success('Task created!')
+    setCreateTaskDialog(null)
+  }
+
+  const handleTaskComplete = (taskId: string, listType: 'individual' | 'communal' | 'floating') => {
+    if (!character) return
+
+    let task: Task | undefined
+
+    if (listType === 'individual' && dailyTaskList) {
+      task = dailyTaskList.tasks.find(t => t.id === taskId)
+      if (task && !task.completed) {
+        setDailyTaskList(prev => prev ? {
+          ...prev,
+          tasks: prev.tasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t)
+        } : null)
+      }
+    } else if (listType === 'communal' && pod) {
+      task = pod.communalTasks.find(t => t.id === taskId)
+      if (task && !task.completed) {
+        const updatedPod = {
+          ...pod,
+          communalTasks: pod.communalTasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t)
+        }
+        setPod(updatedPod)
+        setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+      }
+    } else if (listType === 'floating' && pod) {
+      task = pod.floatingTasks.find(t => t.id === taskId)
+      if (task && !task.completed) {
+        const updatedPod = {
+          ...pod,
+          floatingTasks: pod.floatingTasks.map(t => t.id === taskId ? { ...t, completed: true, completedAt: new Date().toISOString(), completedBy: userName } : t)
+        }
+        setPod(updatedPod)
+        setAllPods(prev => ({ ...prev, [pod.inviteCode]: updatedPod }))
+      }
+    }
+
+    if (task && !task.completed) {
+      setCharacter(prev => prev ? {
+        ...prev,
+        gold: prev.gold + task.goldReward,
+        xp: prev.xp + task.xpReward
+      } : null)
+      
+      toast.success(`+${task.goldReward} gold, +${task.xpReward} XP!`)
+    }
   }
 
   const startCombat = () => {
@@ -42,19 +221,23 @@ function App() {
     setCurrentEnemy(enemy)
     setPlayerTurn(true)
     setDefending(false)
-    setCombatLog([])
-    addLog(`A wild ${enemy.name} appears!`, 'system')
+    setCombatLog([{ id: `log-${Date.now()}`, message: `A wild ${enemy.name} appears!`, type: 'system' }])
+  }
+
+  const addLog = (message: string, type: 'player' | 'enemy' | 'system') => {
+    setCombatLog(prev => [...prev, { id: `log-${Date.now()}-${Math.random()}`, message, type }])
   }
 
   const playerAttack = () => {
     if (!character || !currentEnemy || !playerTurn) return
 
-    const damage = calculateDamage(character.stats.strength, character.equippedWeapon?.damage || 0, character.level)
-    const actualDamage = Math.max(1, damage + Math.floor(Math.random() * 5) - 2)
+    const weaponDamage = character.equipment.weapon?.damage || 5
+    const baseDamage = Math.floor(character.stats.strength / 2) + weaponDamage
+    const actualDamage = Math.max(1, baseDamage + Math.floor(Math.random() * 5) - 2)
     
     const newEnemy = { ...currentEnemy, hp: Math.max(0, currentEnemy.hp - actualDamage) }
     setCurrentEnemy(newEnemy)
-    addLog(`You deal ${actualDamage} damage to the ${currentEnemy.name}!`, 'player')
+    addLog(`You deal ${actualDamage} damage!`, 'player')
 
     if (newEnemy.hp <= 0) {
       handleVictory(newEnemy)
@@ -68,7 +251,7 @@ function App() {
   const playerDefend = () => {
     if (!playerTurn) return
     setDefending(true)
-    addLog('You brace yourself for the next attack!', 'player')
+    addLog('You brace for impact!', 'player')
     setPlayerTurn(false)
     setTimeout(() => currentEnemy && enemyAttack(currentEnemy), 1500)
   }
@@ -105,7 +288,7 @@ function App() {
 
   const playerFlee = () => {
     if (Math.random() < 0.5) {
-      addLog('You successfully fled from combat!', 'system')
+      addLog('You successfully fled!', 'system')
       setCurrentEnemy(null)
       setDefending(false)
       setCombatLog([])
@@ -119,15 +302,14 @@ function App() {
   const enemyAttack = (enemy: Enemy) => {
     if (!character) return
 
-    const baseDamage = enemy.damage
     const actualDamage = defending 
-      ? Math.max(1, Math.floor(baseDamage * 0.5))
-      : Math.max(1, baseDamage + Math.floor(Math.random() * 4) - 2)
+      ? Math.max(1, Math.floor(enemy.damage * 0.5))
+      : Math.max(1, enemy.damage + Math.floor(Math.random() * 4) - 2)
     
     const newHp = Math.max(0, character.hp - actualDamage)
     
     setCharacter(prev => prev ? { ...prev, hp: newHp } : null)
-    addLog(`The ${enemy.name} attacks for ${actualDamage} damage!`, 'enemy')
+    addLog(`${enemy.name} attacks for ${actualDamage} damage!`, 'enemy')
 
     if (newHp <= 0) {
       handleDefeat()
@@ -143,13 +325,11 @@ function App() {
 
     const newXp = character.xp + enemy.xpReward
     const newGold = character.gold + enemy.goldReward
-    const loot = getRandomLoot(enemy)
 
     let updatedCharacter = {
       ...character,
       xp: newXp,
-      gold: newGold,
-      inventory: loot ? [...character.inventory, loot] : character.inventory
+      gold: newGold
     }
 
     if (newXp >= character.xpToNextLevel) {
@@ -158,14 +338,31 @@ function App() {
     }
 
     setCharacter(updatedCharacter)
-    setLootReceived(loot)
-    setVictoryDialog(true)
     addLog(`Victory! Gained ${enemy.xpReward} XP and ${enemy.goldReward} gold!`, 'system')
+    
+    setTimeout(() => {
+      setCurrentEnemy(null)
+      setCombatLog([])
+    }, 2000)
   }
 
   const handleDefeat = () => {
-    setDefeatDialog(true)
-    addLog('You have been defeated!', 'system')
+    if (!character) return
+    
+    const goldLost = Math.floor(character.gold * 0.2)
+    setCharacter(prev => prev ? {
+      ...prev,
+      hp: prev.maxHp,
+      gold: Math.max(0, prev.gold - goldLost)
+    } : null)
+    
+    addLog('You have been defeated! Lost 20% gold.', 'system')
+    toast.error(`Lost ${goldLost} gold`)
+    
+    setTimeout(() => {
+      setCurrentEnemy(null)
+      setCombatLog([])
+    }, 2000)
   }
 
   const levelUp = (char: Character): Character => {
@@ -179,7 +376,7 @@ function App() {
       wisdom: char.stats.wisdom + 1,
       charisma: char.stats.charisma + 1
     }
-    const newMaxHp = calculateMaxHP(newStats.constitution, newLevel)
+    const newMaxHp = calculateMaxHP(newStats.constitution, newStats.vitality, newLevel)
     const newMaxMana = calculateMaxMana(newStats.intelligence, newStats.wisdom, newLevel)
 
     return {
@@ -195,38 +392,6 @@ function App() {
     }
   }
 
-  const closeVictoryDialog = () => {
-    setVictoryDialog(false)
-    setCurrentEnemy(null)
-    setLootReceived(null)
-    setCombatLog([])
-  }
-
-  const handleRespawn = () => {
-    if (!character) return
-    
-    const goldLost = Math.floor(character.gold * 0.2)
-    setCharacter(prev => prev ? {
-      ...prev,
-      hp: prev.maxHp,
-      gold: Math.max(0, prev.gold - goldLost)
-    } : null)
-    
-    setDefeatDialog(false)
-    setCurrentEnemy(null)
-    setCombatLog([])
-    toast.error(`You lost ${goldLost} gold`)
-  }
-
-  const resetGame = () => {
-    setCharacter(null)
-    setCurrentEnemy(null)
-    setDefending(false)
-    setCombatLog([])
-    setVictoryDialog(false)
-    setDefeatDialog(false)
-  }
-
   if (!character) {
     return (
       <>
@@ -238,56 +403,91 @@ function App() {
     )
   }
 
+  if (!pod) {
+    return (
+      <>
+        <PodSetup
+          userId={userId}
+          userName={userName}
+          onPodCreated={handlePodCreated}
+          onPodJoined={handlePodJoined}
+        />
+        <Toaster position="top-center" />
+      </>
+    )
+  }
+
   return (
     <div className="min-h-screen fantasy-bg p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-5xl font-bold mb-2">Fantasy RPG</h1>
-          <p className="text-muted-foreground body-text">Embark on an epic adventure</p>
+          <h1 className="text-5xl font-bold mb-2">Productivity Quest</h1>
+          <p className="text-muted-foreground body-text">Complete tasks, grow stronger, conquer enemies</p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1">
+        <Tabs defaultValue="tasks" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 mb-6">
+            <TabsTrigger value="tasks">
+              <ListChecks className="mr-2" />
+              Tasks
+            </TabsTrigger>
+            <TabsTrigger value="pod">
+              <Users className="mr-2" />
+              Pod
+            </TabsTrigger>
+            <TabsTrigger value="character">
+              <User className="mr-2" />
+              Character
+            </TabsTrigger>
+            <TabsTrigger value="combat">
+              <Sword className="mr-2" />
+              Combat
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="tasks" className="space-y-6">
+            <TaskList
+              title={`📋 My Daily Tasks (${getTodayDateString()})`}
+              tasks={dailyTaskList?.tasks || []}
+              onTaskComplete={(taskId) => handleTaskComplete(taskId, 'individual')}
+              onAddTask={() => setCreateTaskDialog({ open: true, type: 'individual' })}
+              canAddTasks
+            />
+
+            <TaskList
+              title="🤝 Pod Tasks"
+              tasks={pod.communalTasks}
+              onTaskComplete={(taskId) => handleTaskComplete(taskId, 'communal')}
+              onAddTask={() => setCreateTaskDialog({ open: true, type: 'communal' })}
+              canAddTasks
+              showCompletedBy
+            />
+
+            <TaskList
+              title="📅 Floating Tasks (Meals & Events)"
+              tasks={pod.floatingTasks}
+              onTaskComplete={(taskId) => handleTaskComplete(taskId, 'floating')}
+              onAddTask={() => setCreateTaskDialog({ open: true, type: 'floating' })}
+              canAddTasks
+              showCompletedBy
+            />
+          </TabsContent>
+
+          <TabsContent value="pod">
+            <PodManagement
+              pod={pod}
+              currentUserId={userId}
+              onApproveMember={handleApproveMember}
+              onRejectMember={handleRejectMember}
+            />
+          </TabsContent>
+
+          <TabsContent value="character">
             <CharacterStats character={character} />
-            
-            <Card className="p-4 mt-4 bg-card border-2 border-border">
-              <h3 className="font-semibold mb-3">Inventory</h3>
-              <div className="space-y-2">
-                {character.equippedWeapon && (
-                  <div className="flex items-center justify-between p-2 bg-primary/10 rounded border border-primary/20">
-                    <span className="text-sm font-medium">{character.equippedWeapon.name}</span>
-                    <Badge variant="secondary">Equipped</Badge>
-                  </div>
-                )}
-                {character.equippedArmor && (
-                  <div className="flex items-center justify-between p-2 bg-secondary/10 rounded border border-secondary/20">
-                    <span className="text-sm font-medium">{character.equippedArmor.name}</span>
-                    <Badge variant="secondary">Equipped</Badge>
-                  </div>
-                )}
-                <Separator />
-                <div className="space-y-1">
-                  {character.inventory.filter(item => item.type === 'Consumable').map((item, idx) => (
-                    <div key={`${item.id}-${idx}`} className="flex items-center justify-between p-2 bg-muted/30 rounded text-sm">
-                      <span>{item.name}</span>
-                      {item.healing && <span className="text-secondary">+{item.healing} HP</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Card>
+          </TabsContent>
 
-            <Button 
-              onClick={resetGame} 
-              variant="outline" 
-              className="w-full mt-4"
-            >
-              New Game
-            </Button>
-          </div>
-
-          <div className="lg:col-span-2">
-            {inCombat ? (
+          <TabsContent value="combat">
+            {currentEnemy ? (
               <CombatArena
                 character={character}
                 enemy={currentEnemy}
@@ -300,80 +500,30 @@ function App() {
                 onFlee={playerFlee}
               />
             ) : (
-              <Card className="p-12 text-center bg-card border-2 border-border">
+              <div className="text-center py-16">
                 <Sword size={64} className="mx-auto mb-4 text-primary" weight="duotone" />
-                <h2 className="text-3xl font-bold mb-4">Ready for Adventure?</h2>
+                <h2 className="text-3xl font-bold mb-4">Ready for Battle?</h2>
                 <p className="text-muted-foreground body-text mb-8 max-w-md mx-auto">
-                  The realm is filled with dangerous creatures and valuable treasures. Will you rise to the challenge?
+                  Test your strength against the creatures of the realm
                 </p>
-                <Button onClick={startCombat} size="lg" className="px-8 py-6 text-lg">
+                <Button onClick={startCombat} size="lg">
                   <Sword className="mr-2" />
                   Find Enemy
                 </Button>
-              </Card>
+              </div>
             )}
-          </div>
-        </div>
+          </TabsContent>
+        </Tabs>
       </div>
 
-      <Dialog open={victoryDialog} onOpenChange={setVictoryDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-2xl">Victory!</DialogTitle>
-            <DialogDescription className="body-text">
-              You have defeated the enemy and claimed your rewards!
-            </DialogDescription>
-          </DialogHeader>
-          {currentEnemy && (
-            <div className="space-y-3">
-              <div className="bg-muted/50 p-4 rounded-lg">
-                <div className="flex justify-between mb-2">
-                  <span className="font-semibold">Experience:</span>
-                  <span className="stat-number text-accent">+{currentEnemy.xpReward} XP</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-semibold">Gold:</span>
-                  <span className="stat-number text-primary">+{currentEnemy.goldReward} Gold</span>
-                </div>
-              </div>
-              {lootReceived && (
-                <div className="bg-accent/10 border border-accent/30 p-4 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-semibold text-accent">Loot Found!</div>
-                      <div className="text-sm">{lootReceived.name}</div>
-                    </div>
-                    <Badge>{lootReceived.rarity}</Badge>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-          <DialogFooter>
-            <Button onClick={closeVictoryDialog} className="w-full">Continue</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={defeatDialog} onOpenChange={setDefeatDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-2xl text-destructive">Defeated</DialogTitle>
-            <DialogDescription className="body-text">
-              You have fallen in battle, but you can rise again...
-            </DialogDescription>
-          </DialogHeader>
-          <div className="bg-destructive/10 border border-destructive/30 p-4 rounded-lg text-center">
-            <p className="text-sm text-muted-foreground">
-              You will lose 20% of your gold and respawn at full health.
-            </p>
-          </div>
-          <DialogFooter className="flex-col sm:flex-row gap-2">
-            <Button onClick={handleRespawn} className="w-full">Respawn</Button>
-            <Button onClick={resetGame} variant="outline" className="w-full">New Game</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {createTaskDialog && (
+        <CreateTaskDialog
+          open={createTaskDialog.open}
+          onOpenChange={(open) => setCreateTaskDialog(open ? createTaskDialog : null)}
+          onCreateTask={handleCreateTask}
+          taskType={createTaskDialog.type}
+        />
+      )}
 
       <Toaster position="top-center" />
     </div>

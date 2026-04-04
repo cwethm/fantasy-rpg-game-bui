@@ -113,6 +113,8 @@ export interface GameState {
 
 export type TaskPriority = 'low' | 'medium' | 'high' | 'critical'
 export type TaskCategory = 'work' | 'health' | 'learning' | 'personal' | 'social' | 'creative'
+export type TaskListType = 'individual' | 'communal' | 'floating'
+export type FloatingTaskType = 'meal-plan' | 'event' | 'general'
 
 export interface Task {
   id: string
@@ -124,11 +126,54 @@ export interface Task {
   xpReward: number
   completed: boolean
   completedAt?: string
+  completedBy?: string
   dueDate?: string
   recurring?: {
     frequency: 'daily' | 'weekly' | 'monthly'
     lastCompleted?: string
   }
+  listType: TaskListType
+  floatingType?: FloatingTaskType
+  assignedTo?: string[]
+  createdBy: string
+  podId?: string
+}
+
+export interface DailyTaskList {
+  id: string
+  userId: string
+  date: string
+  tasks: Task[]
+  createdAt: string
+}
+
+export interface PodMember {
+  userId: string
+  userName: string
+  userAvatar?: string
+  joinedAt: string
+  role: 'owner' | 'member'
+  approved: boolean
+}
+
+export interface PodInviteRequest {
+  userId: string
+  userName: string
+  userAvatar?: string
+  requestedAt: string
+}
+
+export interface Pod {
+  id: string
+  name: string
+  inviteCode: string
+  requiresApproval: boolean
+  members: PodMember[]
+  pendingRequests: PodInviteRequest[]
+  communalTasks: Task[]
+  floatingTasks: Task[]
+  createdAt: string
+  createdBy: string
 }
 
 export interface Routine {

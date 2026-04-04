@@ -1,16 +1,44 @@
-# Fantasy RPG - Productivity Quest
+# Fantasy RPG - Productivity Quest with Pods
 
-A gamified productivity application where completing real-world tasks and routines earns "yellow rocks" (gold) that strengthens your character for end-of-day battles against various monsters including rugarus, marauders, invaders, and the grandmother's failed creations from before mortality existed.
+A gamified collaborative productivity application where pod members complete real-world tasks and routines to earn "yellow rocks" (gold) that strengthens their character for end-of-day battles against various monsters including rugarus, marauders, invaders, and the grandmother's failed creations from before mortality existed. Pods are small teams (2-8 members) who share communal tasks, maintain individual daily to-do lists, and coordinate activities like meal planning and event tracking.
 
 **Experience Qualities**:
-1. **Motivating** - Real-world productivity directly translates to in-game character power, creating a compelling feedback loop
-2. **Progressive** - Both character stats and real-world habits grow together through consistent task completion
-3. **Mythological** - Rich lore around pre-mortality failed creations and various monster types creates an engaging narrative backdrop
+1. **Collaborative** - Pod members support each other through shared tasks, approval systems, and collective goals while maintaining individual accountability
+2. **Motivating** - Real-world productivity directly translates to in-game character power, with pod mates cheering each other on
+3. **Adaptive** - System handles both personal daily tasks and shared pod responsibilities with flexible task types
 
 **Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
-This is a hybrid productivity/RPG system with task management, routine building, stat tracking, equipment progression, combat mechanics, and data visualization requiring sophisticated state management across multiple domains.
+This is a hybrid productivity/RPG system with multi-user pod management, invite/approval systems, individual & shared task lists, routine building, stat tracking, equipment progression, combat mechanics, and data visualization requiring sophisticated state management across multiple domains.
 
 ## Essential Features
+
+### Pod Creation & Management
+- **Functionality**: Create or join pods (2-8 members) using 6-character invite codes, with optional approval system
+- **Purpose**: Enable collaborative productivity with friends, family, or teams
+- **Trigger**: User creates new pod or enters invite code
+- **Progression**: Create pod → Generate code → Share with friends → Approve requests (if enabled) → Pod members collaborate
+- **Success criteria**: Codes are unique, invites work reliably, approval queue functions, member list accurate
+
+### Individual Daily Task Lists
+- **Functionality**: Each pod member gets a fresh personal to-do list created every morning automatically
+- **Purpose**: Maintain individual accountability while being part of a team
+- **Trigger**: Automatic at midnight local time, or manual creation
+- **Progression**: Morning arrives → List auto-generates → Add personal tasks → Complete throughout day → Earn personal gold/XP
+- **Success criteria**: Lists reset daily, tasks persist until completed or removed, completion tracked per user
+
+### Communal Pod Task List
+- **Functionality**: Shared task list visible to all pod members, anyone can add/complete tasks
+- **Purpose**: Coordinate shared responsibilities and collaborative work
+- **Trigger**: Any pod member creates a communal task
+- **Progression**: Member creates pod task → All members see it → Anyone completes it → Gold/XP split or awarded to completer
+- **Success criteria**: All members see same tasks in real-time, completion syncs across pod, clear attribution
+
+### Floating Tasks (Meal Plans & Events)
+- **Functionality**: Special task type for scheduling meals and tracking events the pod attends together
+- **Purpose**: Help pods coordinate meal planning and event attendance
+- **Trigger**: Member creates floating task with "Meal Plan" or "Event" type
+- **Progression**: Create floating task → Set date/details → Assign to members → Track completion → Archive after date
+- **Success criteria**: Floating tasks visible in separate section, date-sortable, assignable to specific pod members
 
 ### Task & Routine Management
 - **Functionality**: Create, track, and complete real-world tasks (work, health, learning, personal, social, creative) with priority levels
