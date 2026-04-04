@@ -63,6 +63,7 @@ export interface Character {
   inventory: Item[]
   equipment: Equipment
   gold: number
+  heartBeams: number
   totalTasksCompleted: number
   streakDays: number
   lastTaskDate: string
@@ -115,6 +116,41 @@ export type TaskPriority = 'low' | 'medium' | 'high' | 'critical'
 export type TaskCategory = 'work' | 'health' | 'learning' | 'personal' | 'social' | 'creative'
 export type TaskListType = 'individual' | 'communal' | 'floating'
 export type FloatingTaskType = 'meal-plan' | 'event' | 'general'
+export type TaskState = 'active' | 'completed' | 'deferred' | 'preserved' | 'help-requested' | 'archived-compassionately'
+export type CareActionType = 'preserve-resources' | 'choose-rest' | 'ask-for-help' | 'ask-for-tlc' | 'accept-help' | 'recovery-choice'
+export type HelpType = 'practical-help' | 'emotional-comfort' | 'body-doubling' | 'reminder-check-in' | 'company' | 'reassurance'
+
+export interface FutureSelfNote {
+  id: string
+  taskId?: string
+  userId: string
+  userName: string
+  noteText: string
+  reasonType: CareActionType
+  moodTag?: string
+  needForTomorrow?: string
+  visibility: 'private' | 'pod' | 'specific-member'
+  sharedWithUserId?: string
+  createdAt: string
+  heartBeamReward: number
+  pridePowerReward: number
+}
+
+export interface HelpRequest {
+  id: string
+  userId: string
+  userName: string
+  userAvatar?: string
+  taskId?: string
+  requestType: HelpType
+  description: string
+  note?: string
+  status: 'open' | 'in-progress' | 'fulfilled' | 'withdrawn'
+  responderId?: string
+  responderName?: string
+  createdAt: string
+  respondedAt?: string
+}
 
 export interface Task {
   id: string
@@ -124,9 +160,15 @@ export interface Task {
   priority: TaskPriority
   goldReward: number
   xpReward: number
+  state: TaskState
   completed: boolean
   completedAt?: string
   completedBy?: string
+  deferredAt?: string
+  deferredReason?: string
+  preservedAt?: string
+  preservationNote?: string
+  helpRequestId?: string
   dueDate?: string
   recurring?: {
     frequency: 'daily' | 'weekly' | 'monthly'
@@ -172,6 +214,10 @@ export interface Pod {
   pendingRequests: PodInviteRequest[]
   communalTasks: Task[]
   floatingTasks: Task[]
+  futureSelfNotes: FutureSelfNote[]
+  helpRequests: HelpRequest[]
+  energyShards: number
+  pridePower: number
   createdAt: string
   createdBy: string
 }

@@ -1,14 +1,14 @@
 # Fantasy RPG - Productivity Quest with Pods
 
-A gamified collaborative productivity application where pod members complete real-world tasks and routines to earn "yellow rocks" (gold) that strengthens their character for end-of-day battles against various monsters including rugarus, marauders, invaders, and the grandmother's failed creations from before mortality existed. Pods are small teams (2-8 members) who share communal tasks, maintain individual daily to-do lists, and coordinate activities like meal planning and event tracking. The application features a complete user authentication system allowing multiple users to create accounts, manage their own characters, and collaborate in shared pods.
+A gamified collaborative productivity application where pod members complete real-world tasks and routines to earn "yellow rocks" (gold) and HeartBeams that strengthen their character for end-of-day battles. The game rewards not only productivity but also wise rest, self-compassion, and mutual care. Pods are small teams (2-8 members) who share communal tasks, support each other through help requests and future-self notes, and build collective Energy Shards and Pride Power through sustainable strength practices. The application features a complete user authentication system allowing multiple users to create accounts, manage their own characters, and collaborate in shared pods.
 
 **Experience Qualities**:
-1. **Collaborative** - Pod members support each other through shared tasks, approval systems, and collective goals while maintaining individual accountability
-2. **Motivating** - Real-world productivity directly translates to in-game character power, with pod mates cheering each other on
-3. **Adaptive** - System handles both personal daily tasks and shared pod responsibilities with flexible task types
+1. **Collaborative & Compassionate** - Pod members support each other through shared tasks, help requests, future-self notes, and celebration of wise rest choices
+2. **Motivating & Sustainable** - Real-world productivity translates to power, but so does recognizing limits, asking for help, and preserving resources
+3. **Adaptive & Wise** - System handles both action and rest, productivity and recovery, with equal dignity and meaningful rewards
 
 **Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
-This is a hybrid productivity/RPG system with multi-user authentication, user management, pod management, invite/approval systems, individual & shared task lists, routine building, stat tracking, equipment progression, combat mechanics, and data visualization requiring sophisticated state management across multiple domains.
+This is a hybrid productivity/RPG/wellness system with multi-user authentication, user management, pod management, care mechanics (help requests, future-self notes), invite/approval systems, individual & shared task lists, routine building, stat tracking, equipment progression, combat mechanics, and data visualization requiring sophisticated state management across multiple domains.
 
 ## Essential Features
 
@@ -48,11 +48,25 @@ This is a hybrid productivity/RPG system with multi-user authentication, user ma
 - **Success criteria**: Floating tasks visible in separate section, date-sortable, assignable to specific pod members
 
 ### Task & Routine Management
-- **Functionality**: Create, track, and complete real-world tasks (work, health, learning, personal, social, creative) with priority levels
-- **Purpose**: Translate real productivity into game currency and experience
+- **Functionality**: Create, track, and complete real-world tasks (work, health, learning, personal, social, creative) with priority levels and multiple states (active, completed, deferred, preserved, help-requested)
+- **Purpose**: Translate real productivity into game currency and experience while honoring rest and care choices
 - **Trigger**: User creates tasks or sets up recurring routines
-- **Progression**: Create task → Assign category/priority → Complete task → Earn gold & XP → Character grows stronger
-- **Success criteria**: Tasks persist, completion awards correct gold/XP, routines track streaks, all data visualized in charts
+- **Progression**: Create task → Assign category/priority → Complete task OR preserve resources → Earn gold & XP OR HeartBeams & Pride Power → Character grows stronger
+- **Success criteria**: Tasks persist, completion awards correct gold/XP, care actions award HeartBeams/Pride Power, routines track streaks, all data visualized in charts
+
+### Rest & Care Mechanics (NEW)
+- **Functionality**: Future Self Notes system for leaving compassionate messages; Help Request system for pod support; care action rewards for wise rest, resource preservation, and asking for/giving help
+- **Purpose**: Prevent burnout, reward sustainable choices, strengthen pod bonds through vulnerability and mutual care
+- **Trigger**: User chooses care action (preserve resources, ask for help, write future-self note) instead of or alongside task completion
+- **Progression**: Recognize limit → Choose care action → Write note or request help → Receive HeartBeams/Pride Power → Pod gains Energy Shards → Sustainable strength grows
+- **Success criteria**: Care actions feel meaningful not punitive, rewards balanced with task completion, pod support visible, notes preserved and accessible
+
+### Sustainable Strength Resources
+- **Functionality**: HeartBeams (personal care resource), Energy Shards (pod collaboration resource), Pride Power (pod wisdom resource) earned through care actions
+- **Purpose**: Create economy that values rest, help-seeking, and mutual support alongside productivity
+- **Trigger**: Care actions, help fulfillment, future-self notes
+- **Progression**: Take care action → Write meaningful note → Earn HeartBeams → Help pod-mate → Pod gains Energy Shards & Pride Power → Collective wisdom grows
+- **Success criteria**: Resources display clearly, rewards calculate correctly, pod values visible, care feels celebrated not shameful
 
 ### Character Progression with Extended Stats
 - **Functionality**: Comprehensive stat system (STR/DEX/CON/INT/WIS/CHA + Vitality/Endurance/Luck/Crit Chance/Crit Damage/Armor/Magic Resist)
@@ -98,10 +112,16 @@ This is a hybrid productivity/RPG system with multi-user authentication, user ma
 - **Invalid Stat Calculations**: Bounds checking on all stat calculations, caps prevent overflow
 - **Routine Conflicts**: Cannot create duplicate routines, clear error messaging
 - **Combat During Task Entry**: Save draft tasks, allow return to task creation post-combat
+- **Empty Care Notes**: Cannot create future-self note without text, validation prevents submission
+- **Self-Help Requests**: Cannot fulfill your own help requests, buttons hidden for own requests
+- **Excessive Care Actions**: Care actions give meaningful but modest rewards to prevent gaming the system
+- **Help Request Spam**: Help requests limited to reasonable frequency, clear cooldown messaging
+- **Note Visibility**: Private notes only visible to creator, pod notes visible to all members, specific-member notes properly scoped
+- **Pod Resource Overflow**: Energy Shards and Pride Power have reasonable caps, clear max messaging
 
 ## Design Direction
 
-The design should evoke a dark fantasy productivity journal - ancient grimoire meets tactical planner. Imagine a weathered quest log where completing mundane tasks charges mystical power. The interface balances serious productivity tracking (clear, functional task management) with rich fantasy atmosphere (dramatic combat, mythological lore). Charts should feel like magical scrying rather than corporate dashboards.
+The design should evoke a dark fantasy productivity journal with layers of warmth and compassion - ancient grimoire meets tactical planner meets caring friend. Imagine a weathered quest log where completing mundane tasks charges mystical power, but so does choosing wise rest and asking for help. The interface balances serious productivity tracking (clear, functional task management) with rich fantasy atmosphere (dramatic combat, mythological lore) and genuine care (compassionate notes, supportive help requests, celebration of sustainability). Charts should feel like magical scrying rather than corporate dashboards. Care actions should feel sacred and wise, not weak or shameful.
 
 ## Color Selection
 

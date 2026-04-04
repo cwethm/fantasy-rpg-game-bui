@@ -143,6 +143,7 @@ export function CreateTaskDialog({ open, onOpenChange, onCreateTask, taskType }:
       priority,
       goldReward,
       xpReward,
+      state: 'active',
       listType: taskType,
       floatingType: taskType === 'floating' ? floatingType : undefined,
       completedAt: undefined,

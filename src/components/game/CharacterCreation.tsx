@@ -107,6 +107,7 @@ export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps
         armor: startingItems.armor
       },
       gold: 100,
+      heartBeams: 0,
       totalTasksCompleted: 0,
       streakDays: 0,
       lastTaskDate: getTodayString()
