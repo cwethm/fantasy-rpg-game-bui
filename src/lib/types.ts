@@ -1,7 +1,8 @@
 export type Race = 'Human' | 'Elf' | 'Dwarf' | 'Orc'
 export type Class = 'Warrior' | 'Mage' | 'Rogue' | 'Cleric'
-export type ItemType = 'Weapon' | 'Armor' | 'Consumable' | 'Misc'
+export type ItemType = 'Weapon' | 'Armor' | 'Consumable' | 'Accessory' | 'Misc'
 export type ItemRarity = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary'
+export type EquipmentSlot = 'weapon' | 'armor' | 'helmet' | 'boots' | 'gloves' | 'ring1' | 'ring2' | 'amulet'
 
 export interface Stats {
   strength: number
@@ -10,6 +11,13 @@ export interface Stats {
   intelligence: number
   wisdom: number
   charisma: number
+  vitality: number
+  endurance: number
+  luck: number
+  critChance: number
+  critDamage: number
+  armor: number
+  magicResist: number
 }
 
 export interface Item {
@@ -23,6 +31,18 @@ export interface Item {
   armor?: number
   healing?: number
   value: number
+  slot?: EquipmentSlot
+}
+
+export interface Equipment {
+  weapon?: Item
+  armor?: Item
+  helmet?: Item
+  boots?: Item
+  gloves?: Item
+  ring1?: Item
+  ring2?: Item
+  amulet?: Item
 }
 
 export interface Character {
@@ -37,11 +57,15 @@ export interface Character {
   maxHp: number
   mana: number
   maxMana: number
+  stamina: number
+  maxStamina: number
   stats: Stats
   inventory: Item[]
-  equippedWeapon?: Item
-  equippedArmor?: Item
+  equipment: Equipment
   gold: number
+  totalTasksCompleted: number
+  streakDays: number
+  lastTaskDate: string
 }
 
 export interface Enemy {
@@ -85,4 +109,42 @@ export interface GameState {
   quests: Quest[]
   combatLog: CombatLog[]
   defending: boolean
+}
+
+export type TaskPriority = 'low' | 'medium' | 'high' | 'critical'
+export type TaskCategory = 'work' | 'health' | 'learning' | 'personal' | 'social' | 'creative'
+
+export interface Task {
+  id: string
+  title: string
+  description: string
+  category: TaskCategory
+  priority: TaskPriority
+  goldReward: number
+  xpReward: number
+  completed: boolean
+  completedAt?: string
+  dueDate?: string
+  recurring?: {
+    frequency: 'daily' | 'weekly' | 'monthly'
+    lastCompleted?: string
+  }
+}
+
+export interface Routine {
+  id: string
+  name: string
+  tasks: Task[]
+  goldBonus: number
+  xpBonus: number
+  streakCount: number
+  lastCompletedDate?: string
+}
+
+export interface ProductivityStats {
+  date: string
+  tasksCompleted: number
+  goldEarned: number
+  xpEarned: number
+  categories: Record<TaskCategory, number>
 }

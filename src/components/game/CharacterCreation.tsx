@@ -12,8 +12,10 @@ import {
   STARTING_ITEMS,
   calculateXPForLevel,
   calculateMaxHP,
-  calculateMaxMana
+  calculateMaxMana,
+  calculateMaxStamina
 } from '@/lib/gameData'
+import { getTodayString } from '@/lib/taskUtils'
 import { toast } from 'sonner'
 
 interface CharacterCreationProps {
@@ -24,17 +26,17 @@ const RACES: Race[] = ['Human', 'Elf', 'Dwarf', 'Orc']
 const CLASSES: Class[] = ['Warrior', 'Mage', 'Rogue', 'Cleric']
 
 const RACE_DESCRIPTIONS: Record<Race, string> = {
-  Human: 'Balanced and versatile, with bonuses to all stats.',
-  Elf: 'Graceful and intelligent, excel in dexterity and magic.',
-  Dwarf: 'Hardy and resilient, with exceptional constitution.',
-  Orc: 'Powerful and tough, masters of strength and endurance.'
+  Human: 'Balanced and versatile, with bonuses to all stats and extra luck.',
+  Elf: 'Graceful and intelligent, excel in dexterity and critical strikes.',
+  Dwarf: 'Hardy and resilient, with exceptional vitality and endurance.',
+  Orc: 'Powerful and tough, masters of brute strength.'
 }
 
 const CLASS_DESCRIPTIONS: Record<Class, string> = {
-  Warrior: 'Mighty melee combatants with high strength and health.',
-  Mage: 'Arcane spellcasters wielding powerful magical abilities.',
-  Rogue: 'Agile and cunning, striking with speed and precision.',
-  Cleric: 'Holy warriors combining faith with combat prowess.'
+  Warrior: 'Mighty melee combatants with high strength, armor, and health.',
+  Mage: 'Arcane spellcasters wielding powerful magic with devastating criticals.',
+  Rogue: 'Agile and cunning, striking with speed, precision, and lucky strikes.',
+  Cleric: 'Holy warriors combining faith with magic resistance and combat prowess.'
 }
 
 export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps) {
@@ -48,14 +50,18 @@ export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps
     if (selectedRace) {
       const raceBonuses = RACE_BONUSES[selectedRace]
       Object.entries(raceBonuses).forEach(([key, value]) => {
-        stats[key as keyof Stats] += value as number
+        if (value !== undefined) {
+          (stats[key as keyof Stats] as number) += value
+        }
       })
     }
     
     if (selectedClass) {
       const classBonuses = CLASS_BONUSES[selectedClass]
       Object.entries(classBonuses).forEach(([key, value]) => {
-        stats[key as keyof Stats] += value as number
+        if (value !== undefined) {
+          (stats[key as keyof Stats] as number) += value
+        }
       })
     }
     
@@ -74,8 +80,11 @@ export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps
     }
     
     const stats = calculateFinalStats()
-    const maxHp = calculateMaxHP(stats.constitution, 1)
+    const maxHp = calculateMaxHP(stats.constitution, stats.vitality, 1)
     const maxMana = calculateMaxMana(stats.intelligence, stats.wisdom, 1)
+    const maxStamina = calculateMaxStamina(stats.endurance, stats.constitution, 1)
+    
+    const startingItems = STARTING_ITEMS[selectedClass]
     
     const character: Character = {
       id: `char-${Date.now()}`,
@@ -89,11 +98,18 @@ export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps
       maxHp,
       mana: maxMana,
       maxMana,
+      stamina: maxStamina,
+      maxStamina,
       stats,
-      inventory: [...STARTING_ITEMS[selectedClass]],
-      equippedWeapon: STARTING_ITEMS[selectedClass].find(item => item.type === 'Weapon'),
-      equippedArmor: STARTING_ITEMS[selectedClass].find(item => item.type === 'Armor'),
-      gold: 100
+      inventory: [...startingItems.consumables],
+      equipment: {
+        weapon: startingItems.weapon,
+        armor: startingItems.armor
+      },
+      gold: 100,
+      totalTasksCompleted: 0,
+      streakDays: 0,
+      lastTaskDate: getTodayString()
     }
     
     onCharacterCreated(character)
@@ -104,10 +120,10 @@ export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl p-8 bg-card border-2 border-border">
+      <Card className="w-full max-w-3xl p-8 bg-card border-2 border-border">
         <h1 className="text-4xl font-bold text-center mb-2">Create Your Hero</h1>
         <p className="text-center text-muted-foreground body-text mb-8">
-          Begin your journey into adventure and glory
+          Begin your journey of productivity and adventure
         </p>
 
         <div className="space-y-6">
@@ -177,17 +193,17 @@ export function CharacterCreation({ onCharacterCreated }: CharacterCreationProps
             <>
               <Separator />
               <div>
-                <h3 className="text-lg font-semibold mb-3">Your Stats</h3>
-                <div className="grid grid-cols-3 gap-3">
-                  {Object.entries(finalStats).map(([stat, value]) => (
+                <h3 className="text-lg font-semibold mb-3">Your Stats Preview</h3>
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  {Object.entries(finalStats).slice(0, 9).map(([stat, value]) => (
                     <div
                       key={stat}
-                      className="bg-muted/50 border border-border rounded-lg p-3 text-center"
+                      className="bg-muted/50 border border-border rounded-lg p-2 text-center"
                     >
                       <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
                         {stat.slice(0, 3)}
                       </div>
-                      <div className="stat-number text-2xl font-semibold">{value}</div>
+                      <div className="stat-number text-xl font-semibold">{value}</div>
                     </div>
                   ))}
                 </div>
