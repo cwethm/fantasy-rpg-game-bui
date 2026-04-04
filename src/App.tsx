@@ -587,7 +587,7 @@ function GameApp() {
             </TabsTrigger>
             <TabsTrigger value="care">
               <HandHeart className="mr-2" />
-              Care & Rest
+              Yecwementwe̓cwi7e
             </TabsTrigger>
             <TabsTrigger value="pod">
               <Users className="mr-2" />
