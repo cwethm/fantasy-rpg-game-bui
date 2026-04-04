@@ -1,1 +1,90 @@
-/* This is where custom CSS goes */
+@import 'tailwindcss';
+@import "tw-animate-css";
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+}
+
+:root {
+  --background: oklch(0.25 0.02 260);
+  --foreground: oklch(0.88 0.04 75);
+  --card: oklch(0.88 0.04 75);
+  --card-foreground: oklch(0.25 0.03 45);
+  --popover: oklch(0.30 0.02 260);
+  --popover-foreground: oklch(0.88 0.04 75);
+  --primary: oklch(0.35 0.15 25);
+  --primary-foreground: oklch(0.95 0.02 75);
+  --secondary: oklch(0.45 0.12 145);
+  --secondary-foreground: oklch(0.95 0.02 75);
+  --muted: oklch(0.35 0.02 260);
+  --muted-foreground: oklch(0.65 0.04 75);
+  --accent: oklch(0.55 0.20 300);
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.50 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.40 0.05 75);
+  --input: oklch(0.40 0.05 75);
+  --ring: oklch(0.55 0.20 300);
+  --radius: 0.5rem;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --radius-xl: calc(var(--radius) * 2);
+  --radius-2xl: calc(var(--radius) * 3);
+  --radius-full: 9999px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Cinzel', serif;
+}
+
+.body-text {
+  font-family: 'Crimson Pro', serif;
+}
+
+.stat-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.fantasy-bg {
+  background: 
+    radial-gradient(circle at 20% 30%, oklch(0.30 0.08 300 / 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, oklch(0.30 0.08 25 / 0.1) 0%, transparent 50%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      oklch(0.22 0.02 260) 2px,
+      oklch(0.22 0.02 260) 4px
+    );
+}
