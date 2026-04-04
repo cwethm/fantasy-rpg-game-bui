@@ -120,11 +120,11 @@ function GameApp() {
           userId: request.userId,
           userName: request.userName,
           userAvatar: request.userAvatar,
-          joinedAt: new Date().toISOString(),
-          role: 'member' as const,
           approved: true
         }
       ],
+      pendingRequests: pod.pendingRequests.filter(r => r.userId !== requestUserId)
+    }
       pendingRequests: pod.pendingRequests.filter(r => r.userId !== requestUserId)
     }
     
