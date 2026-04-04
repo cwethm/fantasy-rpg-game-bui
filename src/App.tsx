@@ -12,13 +12,19 @@ import { CharacterStats } from './components/game/CharacterStats'
 import { CombatArena } from './components/game/CombatArena'
 import { isMemberOfPod, shouldCreateNewDailyList, createDailyTaskList, getTodayDateString } from './lib/podUtils'
 import { getRandomEnemy, calculateMaxHP, calculateMaxMana, calculateXPForLevel } from './lib/gameData'
-import { ListChecks, Users, Sword, User, CalendarDots } from '@phosphor-icons/react'
+import { ListChecks, Users, Sword, User, SignOut } from '@phosphor-icons/react'
+import { AuthProvider, useAuth } from './components/auth/AuthContext'
+import { AuthScreen } from './components/auth/AuthScreen'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './components/ui/dropdown-menu'
+import { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar'
 
-function App() {
-  const [character, setCharacter] = useKV<Character | null>('rpg-character', null)
-  const [pod, setPod] = useKV<Pod | null>('user-pod', null)
+function GameApp() {
+  const { user, logout } = useAuth()
+  
+  const [character, setCharacter] = useKV<Character | null>(`rpg-character-${user?.id}`, null)
+  const [pod, setPod] = useKV<Pod | null>(`user-pod-${user?.id}`, null)
   const [allPods, setAllPods] = useKV<Record<string, Pod>>('all-pods', {})
-  const [dailyTaskList, setDailyTaskList] = useKV<DailyTaskList | null>('daily-task-list', null)
+  const [dailyTaskList, setDailyTaskList] = useKV<DailyTaskList | null>(`daily-task-list-${user?.id}`, null)
   
   const [currentEnemy, setCurrentEnemy] = useState<Enemy | null>(null)
   const [playerTurn, setPlayerTurn] = useState(true)
@@ -420,9 +426,36 @@ function App() {
   return (
     <div className="min-h-screen fantasy-bg p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-5xl font-bold mb-2">Productivity Quest</h1>
-          <p className="text-muted-foreground body-text">Complete tasks, grow stronger, conquer enemies</p>
+        <div className="flex justify-between items-center mb-8">
+          <div className="text-center flex-1">
+            <h1 className="text-5xl font-bold mb-2">Productivity Quest</h1>
+            <p className="text-muted-foreground body-text">Complete tasks, grow stronger, conquer enemies</p>
+          </div>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="gap-2">
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={user?.avatar} />
+                  <AvatarFallback>{user?.username.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <span className="hidden md:inline">{user?.displayName}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>
+                <div>
+                  <p className="font-medium">{user?.displayName}</p>
+                  <p className="text-xs text-muted-foreground">@{user?.username}</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={logout} className="text-destructive">
+                <SignOut className="mr-2" size={16} />
+                Logout
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <Tabs defaultValue="tasks" className="w-full">
@@ -530,4 +563,20 @@ function App() {
   )
 }
 
-export default App
+function App() {
+  const { isAuthenticated } = useAuth()
+
+  if (!isAuthenticated) {
+    return <AuthScreen />
+  }
+
+  return <GameApp />
+}
+
+export default function AppWithAuth() {
+  return (
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  )
+}

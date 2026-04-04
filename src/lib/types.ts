@@ -193,3 +193,19 @@ export interface ProductivityStats {
   xpEarned: number
   categories: Record<TaskCategory, number>
 }
+
+export interface User {
+  id: string
+  username: string
+  email: string
+  displayName: string
+  avatar?: string
+  createdAt: string
+  lastLogin: string
+}
+
+export interface AuthSession {
+  user: User
+  token: string
+  expiresAt: string
+}

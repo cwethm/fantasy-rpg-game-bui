@@ -1,6 +1,6 @@
 # Fantasy RPG - Productivity Quest with Pods
 
-A gamified collaborative productivity application where pod members complete real-world tasks and routines to earn "yellow rocks" (gold) that strengthens their character for end-of-day battles against various monsters including rugarus, marauders, invaders, and the grandmother's failed creations from before mortality existed. Pods are small teams (2-8 members) who share communal tasks, maintain individual daily to-do lists, and coordinate activities like meal planning and event tracking.
+A gamified collaborative productivity application where pod members complete real-world tasks and routines to earn "yellow rocks" (gold) that strengthens their character for end-of-day battles against various monsters including rugarus, marauders, invaders, and the grandmother's failed creations from before mortality existed. Pods are small teams (2-8 members) who share communal tasks, maintain individual daily to-do lists, and coordinate activities like meal planning and event tracking. The application features a complete user authentication system allowing multiple users to create accounts, manage their own characters, and collaborate in shared pods.
 
 **Experience Qualities**:
 1. **Collaborative** - Pod members support each other through shared tasks, approval systems, and collective goals while maintaining individual accountability
@@ -8,16 +8,23 @@ A gamified collaborative productivity application where pod members complete rea
 3. **Adaptive** - System handles both personal daily tasks and shared pod responsibilities with flexible task types
 
 **Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
-This is a hybrid productivity/RPG system with multi-user pod management, invite/approval systems, individual & shared task lists, routine building, stat tracking, equipment progression, combat mechanics, and data visualization requiring sophisticated state management across multiple domains.
+This is a hybrid productivity/RPG system with multi-user authentication, user management, pod management, invite/approval systems, individual & shared task lists, routine building, stat tracking, equipment progression, combat mechanics, and data visualization requiring sophisticated state management across multiple domains.
 
 ## Essential Features
 
+### User Authentication & Management
+- **Functionality**: Complete signup/login system with username, email, and password; secure session management; user profiles with avatars
+- **Purpose**: Enable true multi-user experience with data separation and collaborative features
+- **Trigger**: User visits app for first time or logs out
+- **Progression**: Visit app → See login/signup screen → Create account/login → Access personalized game data → Join/create pods with other users
+- **Success criteria**: Users can create accounts, login securely, maintain persistent sessions, logout, and have their data properly scoped to their account
+
 ### Pod Creation & Management
 - **Functionality**: Create or join pods (2-8 members) using 6-character invite codes, with optional approval system
-- **Purpose**: Enable collaborative productivity with friends, family, or teams
-- **Trigger**: User creates new pod or enters invite code
+- **Purpose**: Enable collaborative productivity with friends, family, or teams across different user accounts
+- **Trigger**: Authenticated user creates new pod or enters invite code
 - **Progression**: Create pod → Generate code → Share with friends → Approve requests (if enabled) → Pod members collaborate
-- **Success criteria**: Codes are unique, invites work reliably, approval queue functions, member list accurate
+- **Success criteria**: Codes are unique, invites work reliably across users, approval queue functions, member list accurate
 
 ### Individual Daily Task Lists
 - **Functionality**: Each pod member gets a fresh personal to-do list created every morning automatically
