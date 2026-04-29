@@ -61,6 +61,12 @@ export function CreateBodyDoubleDialog({
   }
 
   const handleTaskSelect = (taskId: string) => {
+    if (taskId === 'custom-task') {
+      setSelectedTaskId(undefined)
+      setTaskTitle('')
+      return
+    }
+    
     const task = availableTasks?.find(t => t.id === taskId)
     if (task) {
       setSelectedTaskId(taskId)
@@ -87,12 +93,12 @@ export function CreateBodyDoubleDialog({
           {availableTasks && availableTasks.length > 0 && (
             <div className="space-y-2">
               <Label>Select from Your Tasks</Label>
-              <Select value={selectedTaskId} onValueChange={handleTaskSelect}>
+              <Select value={selectedTaskId || 'custom-task'} onValueChange={handleTaskSelect}>
                 <SelectTrigger>
                   <SelectValue placeholder="Or enter a custom task below" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Custom task</SelectItem>
+                  <SelectItem value="custom-task">Custom task</SelectItem>
                   {availableTasks.map(task => (
                     <SelectItem key={task.id} value={task.id}>
                       {task.title}
