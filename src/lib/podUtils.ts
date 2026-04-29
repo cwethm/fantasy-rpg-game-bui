@@ -29,6 +29,7 @@ export function createPod(name: string, userId: string, userName: string, requir
     floatingTasks: [],
     futureSelfNotes: [],
     helpRequests: [],
+    bodyDoubleSessions: [],
     energyShards: 0,
     pridePower: 0,
     createdAt: new Date().toISOString(),

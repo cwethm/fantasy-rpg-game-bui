@@ -3,7 +3,7 @@ import { useKV } from '@github/spark/hooks'
 import { Toaster, toast } from 'sonner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs'
 import { Button } from './components/ui/button'
-import { Character, Pod, Task, DailyTaskList, Enemy } from './lib/types'
+import { Character, Pod, Task, DailyTaskList, Enemy, BodyDoubleSessionDuration, BodyDoubleMode } from './lib/types'
 import { CharacterCreation } from './components/game/CharacterCreation'
 import { PodSetup } from './components/pods/PodSetup'
 import { PodManagement } from './components/pods/PodManagement'
@@ -23,6 +23,8 @@ import { FutureSelfNoteDialog } from './components/care/FutureSelfNoteDialog'
 import { HelpRequestDialog } from './components/care/HelpRequestDialog'
 import { createFutureSelfNote, createHelpRequest, calculateCareRewards, calculateHelpFulfillmentRewards } from './lib/careUtils'
 import { CareActionType, HelpType } from './lib/types'
+import { BodyDoubleManagement } from './components/body-double/BodyDoubleManagement'
+import { createBodyDoubleSession, calculateBodyDoubleRewards } from './lib/bodyDoubleUtils'
 
 function GameApp() {
   const { user, logout } = useAuth()
@@ -323,6 +325,141 @@ function GameApp() {
     }
   }
 
+  const handleCreateBodyDoubleSession = (
+    taskTitle: string,
+    duration: BodyDoubleSessionDuration,
+    mode: BodyDoubleMode,
+    taskId?: string,
+    scheduledFor?: string,
+    note?: string
+  ) => {
+    if (!character || !pod || !userPodInviteCode) return
+
+    const session = createBodyDoubleSession(
+      pod.id,
+      userId,
+      userName,
+      taskTitle,
+      duration,
+      mode,
+      taskId,
+      scheduledFor
+    )
+
+    if (note) {
+      session.notes = note
+    }
+
+    const updatedPod = {
+      ...pod,
+      bodyDoubleSessions: [...(pod.bodyDoubleSessions || []), session]
+    }
+
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
+    toast.success(scheduledFor ? 'Session scheduled!' : 'Session started!')
+  }
+
+  const handleJoinBodyDoubleSession = (sessionId: string, taskTitle?: string, taskId?: string) => {
+    if (!character || !pod || !userPodInviteCode) return
+
+    const session = pod.bodyDoubleSessions?.find(s => s.id === sessionId)
+    if (!session) return
+
+    const updatedSession = {
+      ...session,
+      participants: [
+        ...session.participants,
+        {
+          userId,
+          userName,
+          userAvatar: user?.avatar,
+          joinedAt: new Date().toISOString(),
+          taskId,
+          taskTitle: taskTitle || 'Working alongside'
+        }
+      ]
+    }
+
+    const updatedPod = {
+      ...pod,
+      bodyDoubleSessions: pod.bodyDoubleSessions.map(s => s.id === sessionId ? updatedSession : s)
+    }
+
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
+    toast.success('Joined session!')
+  }
+
+  const handleEndBodyDoubleSession = (
+    sessionId: string,
+    completionStatus: 'completed' | 'partial' | 'preserved' | 'need-help',
+    note?: string
+  ) => {
+    if (!character || !pod || !userPodInviteCode) return
+
+    const session = pod.bodyDoubleSessions?.find(s => s.id === sessionId)
+    if (!session) return
+
+    const participant = session.participants.find(p => p.userId === userId)
+    if (!participant) return
+
+    const updatedParticipant = {
+      ...participant,
+      leftAt: new Date().toISOString(),
+      completionStatus,
+      note
+    }
+
+    const rewards = calculateBodyDoubleRewards(session, userId, completionStatus)
+
+    const updatedSession = {
+      ...session,
+      status: session.hostUserId === userId ? 'completed' as const : session.status,
+      endTime: session.hostUserId === userId ? new Date().toISOString() : session.endTime,
+      participants: session.participants.map(p => p.userId === userId ? updatedParticipant : p),
+      rewards: [...(session.rewards || []), { userId, ...rewards }]
+    }
+
+    const updatedPod = {
+      ...pod,
+      bodyDoubleSessions: pod.bodyDoubleSessions.map(s => s.id === sessionId ? updatedSession : s),
+      energyShards: pod.energyShards + rewards.energyShards
+    }
+
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
+
+    setCharacter(prev => prev ? {
+      ...prev,
+      heartBeams: prev.heartBeams + rewards.heartBeams,
+      xp: prev.xp + rewards.xp
+    } : null)
+
+    toast.success(`Session complete! +${rewards.xp} XP, +${rewards.heartBeams} HeartBeams, +${rewards.energyShards} Energy Shards`)
+  }
+
+  const handleLeaveBodyDoubleSession = (sessionId: string) => {
+    if (!character || !pod || !userPodInviteCode) return
+
+    const session = pod.bodyDoubleSessions?.find(s => s.id === sessionId)
+    if (!session) return
+
+    const updatedSession = {
+      ...session,
+      participants: session.participants.map(p => 
+        p.userId === userId
+          ? { ...p, leftAt: new Date().toISOString() }
+          : p
+      )
+    }
+
+    const updatedPod = {
+      ...pod,
+      bodyDoubleSessions: pod.bodyDoubleSessions.map(s => s.id === sessionId ? updatedSession : s)
+    }
+
+    setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
+    toast.info('Left session')
+  }
+
   const startCombat = () => {
     if (!character) return
     const enemy = getRandomEnemy(character.level)
@@ -562,11 +699,22 @@ function GameApp() {
 
         <TooltipProvider>
           <Tabs defaultValue="tasks" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 mb-6">
+            <TabsList className="grid w-full grid-cols-6 mb-6">
               <TabsTrigger value="tasks">
                 <ListChecks className="mr-2" />
                 Tasks
               </TabsTrigger>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TabsTrigger value="bodydouble">
+                    <Users className="mr-2" />
+                    Focus
+                  </TabsTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Body Doubling Sessions</p>
+                </TooltipContent>
+              </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <TabsTrigger value="care">
@@ -658,6 +806,20 @@ function GameApp() {
                 onAddTask={() => setCreateTaskDialog({ open: true, type: 'floating' })}
                 canAddTasks
                 showCompletedBy
+              />
+            </TabsContent>
+
+            <TabsContent value="bodydouble">
+              <BodyDoubleManagement
+                pod={pod}
+                currentUserId={userId}
+                currentUserName={userName}
+                currentUserAvatar={user?.avatar}
+                availableTasks={[...(dailyTaskList?.tasks || []), ...pod.communalTasks, ...pod.floatingTasks].filter(t => !t.completed)}
+                onCreateSession={handleCreateBodyDoubleSession}
+                onJoinSession={handleJoinBodyDoubleSession}
+                onEndSession={handleEndBodyDoubleSession}
+                onLeaveSession={handleLeaveBodyDoubleSession}
               />
             </TabsContent>
 

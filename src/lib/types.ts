@@ -234,6 +234,7 @@ export interface Pod {
   floatingTasks: Task[]
   futureSelfNotes: FutureSelfNote[]
   helpRequests: HelpRequest[]
+  bodyDoubleSessions: BodyDoubleSession[]
   energyShards: number
   pridePower: number
   createdAt: string
@@ -272,4 +273,43 @@ export interface AuthSession {
   user: User
   token: string
   expiresAt: string
+}
+
+export type BodyDoubleSessionDuration = 10 | 15 | 25 | 30 | 45 | 60
+export type BodyDoubleMode = 'camera-off' | 'chat-only' | 'silent' | 'collaborative'
+export type BodyDoubleSessionStatus = 'scheduled' | 'active' | 'completed' | 'partial' | 'preserved' | 'abandoned'
+
+export interface BodyDoubleSession {
+  id: string
+  podId: string
+  hostUserId: string
+  hostUserName: string
+  taskId?: string
+  taskTitle: string
+  duration: BodyDoubleSessionDuration
+  mode: BodyDoubleMode
+  status: BodyDoubleSessionStatus
+  participants: {
+    userId: string
+    userName: string
+    userAvatar?: string
+    joinedAt: string
+    leftAt?: string
+    taskId?: string
+    taskTitle?: string
+    completionStatus?: 'completed' | 'partial' | 'preserved' | 'need-help'
+    note?: string
+  }[]
+  startTime?: string
+  endTime?: string
+  actualDuration?: number
+  createdAt: string
+  rewards?: {
+    userId: string
+    xp: number
+    heartBeams: number
+    energyShards: number
+  }[]
+  notes?: string
+  scheduledFor?: string
 }
