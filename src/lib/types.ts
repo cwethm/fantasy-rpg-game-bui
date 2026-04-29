@@ -151,6 +151,14 @@ export interface HelpRequest {
   createdAt: string
   respondedAt?: string
 }
+export interface TaskSubtask {
+  id: string
+  title: string
+  completed: boolean
+  completedAt?: string
+  completedBy?: string
+}
+
 export interface Task {
   id: string
   title: string
@@ -178,6 +186,18 @@ export interface Task {
   assignedTo?: string[]
   createdBy: string
   podId?: string
+  minimumViableVersion?: string
+  careVersion?: string
+  subtasks?: TaskSubtask[]
+  parentTaskId?: string
+  heartBeamBoosts?: {
+    userId: string
+    userName: string
+    count: number
+    note?: string
+    timestamp: string
+  }[]
+  bodyDoubleOfferId?: string
 }
 
 export interface DailyTaskList {
