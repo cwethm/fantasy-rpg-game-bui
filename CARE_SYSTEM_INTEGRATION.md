@@ -1,23 +1,40 @@
-# Care & Rest System - Full Integration Complete
+# Care & Rest System - Integration Status Report
 
 ## Summary
 
-I've successfully integrated the **Rest & Care Mechanics** system into Productivity Quest. The game now fundamentally rewards not only productivity and effort, but also **wise rest, self-compassion, asking for help, and mutual care**.
+This document tracks the integration status of the **Rest & Care Mechanics** and the broader **Social Reward Economy** planned for Productivity Quest. The Care & Rest layer is fully implemented. The task-boosting social currency mechanics and Pod Store are planned but not yet built.
 
-## New Design Philosophy
+## Current Implementation Status
+
+| Feature | Status |
+|---|---|
+| Care & Rest tab | ✅ Done |
+| Future Self Notes | ✅ Done |
+| Help Request system | ✅ Done |
+| HeartBeams (wellness resource) | ✅ Done |
+| Energy Shards (pod resource) | ✅ Done |
+| Pride Power (pod resource) | ✅ Done |
+| Extended task states | ✅ Done |
+| Task boosting / HeartBeam-on-task | ❌ Not built |
+| Pod Store / Guild Hall | ❌ Not built |
+| Pod milestone / progress meter | ❌ Not built |
+| Task card boost badges | ❌ Not built |
+| Support tokens from task completion | ❌ Not built |
+| Cooperation bonuses | ❌ Not built |
+| Combat tie-ins with pod progress | ❌ Not built |
+
+## Design Philosophy
 
 **Before**: "Good players always do more"  
 **After**: "Wise players learn when to act, when to rest, and when to lean on the pod"
 
 ---
 
-## What's Been Integrated
+## What's Been Implemented
 
-### 1. New "Care & Rest" Tab
+### 1. Care & Rest Tab
 
-Added a dedicated tab in the main interface that makes care actions first-class citizens alongside tasks, combat, and character management.
-
-**Location**: Fifth tab in the main navigation (Tasks → Care & Rest → Pod → Character → Combat)
+Added a dedicated tab in the main interface (second tab: Tasks → Care & Rest → Pod → Character → Combat). Tab label uses an indigenous language localization consistent with the other tabs.
 
 **Features**:
 - **Pod Support Requests** panel showing open help requests from pod members
@@ -65,20 +82,20 @@ Pod members can request support from each other with:
 ### 4. New Resource Types
 
 #### HeartBeams (Character Resource)
-- Earned through care-oriented actions
-- Rewards asking for help, giving help, and self-compassion
-- Displayed in character stats
+- Personal wellness resource earned through care-oriented actions (writing notes, requesting help, fulfilling help)
+- **Not** a social currency that can be placed on others' tasks — that mechanic is planned but not yet implemented
+- Tracked on the `Character` type as `heartBeams: number`
+- Shown in toast notifications; not yet surfaced in the character stats UI display
 
 #### Energy Shards (Pod Resource)
-- Shared pod gains from compassionate behaviors
-- Increases when pod members support each other
-- Displayed in Care & Rest tab and Pod tab
+- Shared pod gains from compassionate behaviors (sharing notes with pod, fulfilling help requests)
+- Tracked on the `Pod` type; displayed in the Care & Rest panel
 
 #### Pride Power (Pod Resource)
 - Represents pod wisdom and maturity
-- Rises when members recognize limits wisely
-- Shows collective sustainability
-- Displayed in Care & Rest tab and Pod tab
+- Rises when members write notes, request help, and fulfill requests
+- Tracked on the `Pod` type; displayed in the Care & Rest panel
+- No milestone unlock system exists yet; accumulates without a spending sink
 
 ### 5. Enhanced Task States
 
@@ -171,19 +188,39 @@ The grimoire-style UI and fantasy quest aesthetic now celebrate both conquest an
 
 ## Seed Data
 
-Created demonstration data showing:
-- 3 sample future-self notes with different care action types and visibility levels
-- 3 sample help requests including open requests and a fulfilled one
-- Examples of emotional comfort, body doubling, and reassurance request types
-- Realistic timestamps, moods, and compassionate language
+No seed data is pre-loaded. Notes and help requests are created by users at runtime and persisted via Spark KV storage.
 
 ---
 
 ## Next Steps (Suggestions Created)
 
-1. **Task-level care actions** - Allow tasks to be marked as "Preserved" or "Help Requested" directly from task cards
-2. **Pod activity feed** - Show recent care actions, help fulfillments, and notes in a timeline
-3. **Sustainable behavior badges** - Reward patterns of wise rest and mutual care over time
+## What Is Not Yet Built
+
+The following features were part of the original social reward economy plan and have not been implemented:
+
+### Task Boosting / HeartBeam-on-Task
+The original plan called for HeartBeams to act as a social currency: a pod member could attach HeartBeams to another person's open task before completion, raising its reward payout. The supporter would also receive a small helper bonus on completion. This mechanic — the core of the social reward economy — is not implemented. Currently HeartBeams are only a personal wellness counter.
+
+### Support Tokens from Task Completion
+The plan specified that completing tasks would grant occasional support tokens alongside gold and XP. Tasks currently grant only gold and XP.
+
+### Pod Store / Guild Hall
+A shared pod milestone reward system was planned: Energy Shards and Pride Power would accumulate toward unlockable shared rewards (shared treat budget, pod event unlock, temporary pod-wide buff, etc.). Neither a pod store UI nor a milestone unlock system exists.
+
+### Task Card Boost Badges
+Task cards were planned to show badges like "Blessed x2", "Pod Priority", "Bounty Active", and "Shared Gain" when a pod member boosts a task. Task cards currently show only category, priority, and gold reward.
+
+### Contributor List on Boosted Tasks
+Boosted tasks were planned to display which pod members backed them. Not implemented.
+
+### Pod Milestone Banner
+A weekly pod milestone progress banner showing progress toward the next shared reward was planned. Not implemented.
+
+### Cooperation Bonuses
+Extra rewards for helping with under-supported tasks, communal chores, meal/event planning, and streaks of cross-pod support were planned. Not implemented.
+
+### Combat Tie-ins with Pod Progress
+Pod morale giving bonus daily luck, shared milestones unlocking special encounters, and support-boosted tasks increasing combat loot drop rates were planned. Not implemented.
 
 ---
 
@@ -206,13 +243,8 @@ To experience the care system:
 
 ## Conclusion
 
-The Care & Rest system is now **fully integrated and functional**. Users can:
+## Conclusion
 
-✨ Write compassionate notes to their future selves  
-✨ Request help from their pod without shame  
-✨ Respond to pod-mates' calls for support  
-✨ Earn meaningful rewards for sustainable choices  
-✨ Build Pride Power and Energy Shards through mutual care  
-✨ See that rest and self-compassion are strategic, not failures  
+The Care & Rest layer is fully functional. Users can write compassionate notes to their future selves, request help from pod members, fulfill open help requests, and earn HeartBeams, Energy Shards, and Pride Power.
 
-The game now embodies a healthier, more sustainable philosophy: **Wise players learn when to act, when to rest, and when to lean on the pod.**
+The broader **Social Reward Economy** — task boosting with support tokens, the Pod Store, pod milestones, and task card badges — is the planned next phase. It builds directly on the resource types and pod infrastructure already in place.
