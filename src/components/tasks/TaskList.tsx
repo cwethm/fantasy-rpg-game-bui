@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
-import { CheckCircle, Circle, Plus, Briefcase, Heart, Book, House, UsersThree, Palette, CurrencyDollar } from '@phosphor-icons/react'
+import { CheckCircle, Circle, Plus, Briefcase, Heart, Book, House, UsersThree, Palette, CurrencyDollar, Trash } from '@phosphor-icons/react'
 import { Task, TaskCategory, TaskPriority, FloatingTaskType } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -15,6 +15,7 @@ interface TaskListProps {
   title: string | React.ReactNode
   tasks: Task[]
   onTaskComplete: (taskId: string) => void
+  onDeleteTask?: (taskId: string) => void
   onAddTask?: () => void
   canAddTasks?: boolean
   showCompletedBy?: boolean
@@ -36,7 +37,7 @@ const priorityColors: Record<TaskPriority, string> = {
   critical: 'text-destructive'
 }
 
-export function TaskList({ title, tasks, onTaskComplete, onAddTask, canAddTasks = false, showCompletedBy = false }: TaskListProps) {
+export function TaskList({ title, tasks, onTaskComplete, onDeleteTask, onAddTask, canAddTasks = false, showCompletedBy = false }: TaskListProps) {
   return (
     <Card className="p-6 bg-card border-2 border-border">
       <div className="flex items-center justify-between mb-4">
@@ -106,6 +107,15 @@ export function TaskList({ title, tasks, onTaskComplete, onAddTask, canAddTasks 
                     <CurrencyDollar size={12} className="mr-1" />
                     {task.goldReward}
                   </Badge>
+                  {onDeleteTask && !task.completed && (
+                    <button
+                      onClick={() => onDeleteTask(task.id)}
+                      className="text-muted-foreground hover:text-destructive transition-colors p-1 rounded"
+                      title="Remove task"
+                    >
+                      <Trash size={16} />
+                    </button>
+                  )}
                 </div>
               </div>
             )

@@ -287,6 +287,21 @@ function GameApp() {
     setCreateTaskDialog(null)
   }
 
+  const handleDeleteTask = (taskId: string, listType: 'individual' | 'communal' | 'floating') => {
+    if (listType === 'individual' && dailyTaskList) {
+      setDailyTaskList(prev => prev ? {
+        ...prev,
+        tasks: prev.tasks.filter(t => t.id !== taskId)
+      } : null)
+    } else if ((listType === 'communal' || listType === 'floating') && pod && userPodInviteCode) {
+      const updatedPod = listType === 'communal'
+        ? { ...pod, communalTasks: pod.communalTasks.filter(t => t.id !== taskId) }
+        : { ...pod, floatingTasks: pod.floatingTasks.filter(t => t.id !== taskId) }
+      setAllPods(prev => ({ ...prev, [userPodInviteCode]: updatedPod }))
+    }
+    toast.success('Task removed')
+  }
+
   const handleTaskComplete = (taskId: string, listType: 'individual' | 'communal' | 'floating') => {
     if (!character) return
 
@@ -768,6 +783,7 @@ function GameApp() {
                 }
                 tasks={dailyTaskList?.tasks || []}
                 onTaskComplete={(taskId) => handleTaskComplete(taskId, 'individual')}
+                onDeleteTask={(taskId) => handleDeleteTask(taskId, 'individual')}
                 onAddTask={() => setCreateTaskDialog({ open: true, type: 'individual' })}
                 canAddTasks
               />
@@ -785,6 +801,7 @@ function GameApp() {
                 }
                 tasks={pod.communalTasks}
                 onTaskComplete={(taskId) => handleTaskComplete(taskId, 'communal')}
+                onDeleteTask={(taskId) => handleDeleteTask(taskId, 'communal')}
                 onAddTask={() => setCreateTaskDialog({ open: true, type: 'communal' })}
                 canAddTasks
                 showCompletedBy
@@ -803,6 +820,7 @@ function GameApp() {
                 }
                 tasks={pod.floatingTasks}
                 onTaskComplete={(taskId) => handleTaskComplete(taskId, 'floating')}
+                onDeleteTask={(taskId) => handleDeleteTask(taskId, 'floating')}
                 onAddTask={() => setCreateTaskDialog({ open: true, type: 'floating' })}
                 canAddTasks
                 showCompletedBy

@@ -1,0 +1,358 @@
+{
+  "all-users": {
+    "user-1781559398963-ulyuxp11b": {
+      "user": {
+        "id": "user-1781559398963-ulyuxp11b",
+        "username": "ember_flame",
+        "email": "ember@sistersguild.quest",
+        "displayName": "Ember",
+        "createdAt": "2026-06-15T21:36:38.963Z",
+        "lastLogin": "2026-06-15T21:36:38.963Z"
+      },
+      "passwordHash": "a1ka49"
+    },
+    "user-1781559398963-7y8apwl53": {
+      "user": {
+        "id": "user-1781559398963-7y8apwl53",
+        "username": "maya_moon",
+        "email": "maya@sistersguild.quest",
+        "displayName": "Maya",
+        "createdAt": "2026-06-15T21:36:38.963Z",
+        "lastLogin": "2026-06-15T21:36:38.963Z"
+      },
+      "passwordHash": "8anelq"
+    }
+  },
+  "auth-session": {
+    "user": {
+      "id": "user-1781559398963-ulyuxp11b",
+      "username": "ember_flame",
+      "email": "ember@sistersguild.quest",
+      "displayName": "Ember",
+      "createdAt": "2026-06-15T21:36:38.963Z",
+      "lastLogin": "2026-06-15T21:36:38.963Z"
+    },
+    "token": "token-1781559399054-remkt4bqr",
+    "expiresAt": "2026-07-15T21:36:39.054Z"
+  },
+  "rpg-character-user-1781559398963-ulyuxp11b": {
+    "id": "user-1781559398963-ulyuxp11b",
+    "name": "Ember Flameheart",
+    "race": "Elf",
+    "class": "Mage",
+    "level": 1,
+    "xp": 110,
+    "xpToNextLevel": 100,
+    "hp": 80,
+    "maxHp": 80,
+    "mana": 120,
+    "maxMana": 120,
+    "stamina": 100,
+    "maxStamina": 100,
+    "stats": {
+      "strength": 8,
+      "dexterity": 12,
+      "constitution": 10,
+      "intelligence": 16,
+      "wisdom": 14,
+      "charisma": 12,
+      "vitality": 10,
+      "endurance": 10,
+      "luck": 10,
+      "critChance": 0.1,
+      "critDamage": 1.5,
+      "armor": 5,
+      "magicResist": 10
+    },
+    "inventory": [],
+    "equipment": {},
+    "gold": 100,
+    "heartBeams": 5,
+    "totalTasksCompleted": 2,
+    "streakDays": 0,
+    "lastTaskDate": ""
+  },
+  "rpg-character-user-1781559398963-7y8apwl53": {
+    "id": "user-1781559398963-7y8apwl53",
+    "name": "Maya Moonwhisper",
+    "race": "Human",
+    "class": "Cleric",
+    "level": 1,
+    "xp": 120,
+    "xpToNextLevel": 100,
+    "hp": 100,
+    "maxHp": 100,
+    "mana": 100,
+    "maxMana": 100,
+    "stamina": 100,
+    "maxStamina": 100,
+    "stats": {
+      "strength": 10,
+      "dexterity": 10,
+      "constitution": 12,
+      "intelligence": 12,
+      "wisdom": 16,
+      "charisma": 14,
+      "vitality": 12,
+      "endurance": 11,
+      "luck": 10,
+      "critChance": 0.05,
+      "critDamage": 1.5,
+      "armor": 8,
+      "magicResist": 12
+    },
+    "inventory": [],
+    "equipment": {},
+    "gold": 100,
+    "heartBeams": 4,
+    "totalTasksCompleted": 2,
+    "streakDays": 0,
+    "lastTaskDate": ""
+  },
+  "all-pods": {
+    "2MFJ58": {
+      "id": "pod-1781559399073-rkr74fkxl",
+      "name": "Sisters' Guild",
+      "inviteCode": "2MFJ58",
+      "requiresApproval": false,
+      "members": [
+        {
+          "userId": "user-1781559398963-ulyuxp11b",
+          "userName": "Ember Flameheart",
+          "joinedAt": "2026-06-15T21:36:39.073Z",
+          "role": "owner",
+          "approved": true
+        },
+        {
+          "userId": "user-1781559398963-7y8apwl53",
+          "userName": "Maya Moonwhisper",
+          "joinedAt": "2026-06-15T21:36:39.244Z",
+          "role": "member",
+          "approved": true
+        }
+      ],
+      "pendingRequests": [],
+      "communalTasks": [
+        {
+          "id": "task-1781559399268-dvthyxzyz",
+          "title": "Weekly grocery run",
+          "description": "Fresh produce, dairy, snacks — check pantry list on fridge first",
+          "category": "personal",
+          "priority": "high",
+          "goldReward": 30,
+          "xpReward": 60,
+          "state": "completed",
+          "completed": true,
+          "listType": "communal",
+          "createdBy": "user-1781559398963-ulyuxp11b",
+          "podId": "pod-1781559399073-rkr74fkxl",
+          "completedAt": "2026-06-15T21:36:39.608Z",
+          "completedBy": "Ember Flameheart"
+        },
+        {
+          "id": "task-1781559399268-y8a4gd8cy",
+          "title": "Deep clean the bathroom",
+          "description": "Scrub tiles, clean mirror, restock supplies before Sunday guests",
+          "category": "personal",
+          "priority": "medium",
+          "goldReward": 20,
+          "xpReward": 40,
+          "state": "active",
+          "completed": false,
+          "listType": "communal",
+          "createdBy": "user-1781559398963-7y8apwl53",
+          "podId": "pod-1781559399073-rkr74fkxl"
+        }
+      ],
+      "floatingTasks": [
+        {
+          "id": "task-1781559399376-rt029mi02",
+          "title": "Taco Tuesday dinner 🌮",
+          "description": "Ember makes salsa, Maya makes guacamole — start by 6pm",
+          "category": "personal",
+          "priority": "medium",
+          "goldReward": 20,
+          "xpReward": 40,
+          "state": "active",
+          "completed": false,
+          "listType": "floating",
+          "floatingType": "meal-plan",
+          "createdBy": "user-1781559398963-ulyuxp11b",
+          "podId": "pod-1781559399073-rkr74fkxl"
+        },
+        {
+          "id": "task-1781559399376-xcfcgvpdi",
+          "title": "Mom's birthday video call 🎂",
+          "description": "Sunday at 6pm. Order flowers in advance — tulips are her favourite!",
+          "category": "social",
+          "priority": "high",
+          "goldReward": 30,
+          "xpReward": 60,
+          "state": "completed",
+          "completed": true,
+          "listType": "floating",
+          "floatingType": "event",
+          "createdBy": "user-1781559398963-7y8apwl53",
+          "podId": "pod-1781559399073-rkr74fkxl",
+          "completedAt": "2026-06-15T21:36:39.719Z",
+          "completedBy": "Maya Moonwhisper"
+        },
+        {
+          "id": "task-1781559399376-hggxioijs",
+          "title": "Sunday meal prep 🥗",
+          "description": "Rice bowls + roasted veggies — prep lunches for Mon–Wed",
+          "category": "health",
+          "priority": "medium",
+          "goldReward": 20,
+          "xpReward": 40,
+          "state": "active",
+          "completed": false,
+          "listType": "floating",
+          "floatingType": "meal-plan",
+          "createdBy": "user-1781559398963-7y8apwl53",
+          "podId": "pod-1781559399073-rkr74fkxl"
+        }
+      ],
+      "futureSelfNotes": [
+        {
+          "id": "note-1781559400311-7ibc7isdu",
+          "userId": "user-1781559398963-ulyuxp11b",
+          "userName": "Ember Flameheart",
+          "noteText": "Hey future me 💙 You felt really tired today but you still showed up. Maya reminded you that you're doing great & that's enough. Remember: rest IS productivity. Be gentle. ✨",
+          "reasonType": "choose-rest",
+          "moodTag": "tired-but-hopeful",
+          "needForTomorrow": "A slow morning — tea, no screens, maybe a walk",
+          "visibility": "pod",
+          "createdAt": "2026-06-15T21:36:40.311Z",
+          "heartBeamReward": 3,
+          "pridePowerReward": 5
+        },
+        {
+          "id": "note-1781559400421-64c5q1nb0",
+          "userId": "user-1781559398963-7y8apwl53",
+          "userName": "Maya Moonwhisper",
+          "noteText": "I chose rest today instead of pushing through the painting for 5 more hours. That was the right call. I feel better for it. 🌙",
+          "reasonType": "preserve-resources",
+          "moodTag": "content",
+          "needForTomorrow": "Start the day with painting — just 20 min before anything else",
+          "visibility": "private",
+          "createdAt": "2026-06-15T21:36:40.421Z",
+          "heartBeamReward": 2,
+          "pridePowerReward": 3
+        }
+      ],
+      "helpRequests": [
+        {
+          "id": "help-1781559399989-4prlagfir",
+          "userId": "user-1781559398963-ulyuxp11b",
+          "userName": "Ember Flameheart",
+          "requestType": "emotional-comfort",
+          "description": "I'm feeling really overwhelmed with job hunting. Could use some encouragement 💛",
+          "note": "Just a kind word from you would mean so much",
+          "status": "fulfilled",
+          "createdAt": "2026-06-15T21:36:39.989Z",
+          "responderId": "user-1781559398963-7y8apwl53",
+          "responderName": "Maya Moonwhisper",
+          "respondedAt": "2026-06-15T21:36:40.152Z"
+        }
+      ],
+      "bodyDoubleSessions": [],
+      "energyShards": 3,
+      "pridePower": 13,
+      "createdAt": "2026-06-15T21:36:39.073Z",
+      "createdBy": "user-1781559398963-ulyuxp11b"
+    }
+  },
+  "user-pod-invite-user-1781559398963-ulyuxp11b": "2MFJ58",
+  "user-pod-invite-user-1781559398963-7y8apwl53": "2MFJ58",
+  "daily-task-list-user-1781559398963-ulyuxp11b": {
+    "id": "daily-1781559399252-3ki2o31yg",
+    "userId": "user-1781559398963-ulyuxp11b",
+    "date": "2026-06-15",
+    "tasks": [
+      {
+        "id": "task-1781559399260-m4y2cx09n",
+        "title": "Study spell theory — 30 min",
+        "description": "Review fire elemental magic principles",
+        "category": "learning",
+        "priority": "high",
+        "goldReward": 30,
+        "xpReward": 60,
+        "state": "active",
+        "completed": false,
+        "listType": "individual",
+        "createdBy": "user-1781559398963-ulyuxp11b",
+        "podId": "pod-1781559399073-rkr74fkxl"
+      },
+      {
+        "id": "task-1781559399261-ho923ecx3",
+        "title": "Morning yoga & breathwork",
+        "description": "Grounding practice before the day begins",
+        "category": "health",
+        "priority": "medium",
+        "goldReward": 20,
+        "xpReward": 40,
+        "state": "completed",
+        "completed": true,
+        "listType": "individual",
+        "createdBy": "user-1781559398963-ulyuxp11b",
+        "podId": "pod-1781559399073-rkr74fkxl",
+        "completedAt": "2026-06-15T21:36:39.386Z",
+        "completedBy": "Ember Flameheart"
+      },
+      {
+        "id": "task-1781559399261-ya00l6iv1",
+        "title": "Reply to 3 job application emails",
+        "description": "Check inbox — respond to companies that reached out this week",
+        "category": "work",
+        "priority": "critical",
+        "goldReward": 50,
+        "xpReward": 100,
+        "state": "active",
+        "completed": false,
+        "listType": "individual",
+        "createdBy": "user-1781559398963-ulyuxp11b",
+        "podId": "pod-1781559399073-rkr74fkxl"
+      }
+    ],
+    "createdAt": "2026-06-15T21:36:39.252Z"
+  },
+  "daily-task-list-user-1781559398963-7y8apwl53": {
+    "id": "daily-1781559399252-pqef12qwu",
+    "userId": "user-1781559398963-7y8apwl53",
+    "date": "2026-06-15",
+    "tasks": [
+      {
+        "id": "task-1781559399261-z6vxja336",
+        "title": "Finish chapter 5 of fantasy novel",
+        "description": "Reading goal: 30 pages tonight",
+        "category": "learning",
+        "priority": "low",
+        "goldReward": 10,
+        "xpReward": 20,
+        "state": "active",
+        "completed": false,
+        "listType": "individual",
+        "createdBy": "user-1781559398963-7y8apwl53",
+        "podId": "pod-1781559399073-rkr74fkxl"
+      },
+      {
+        "id": "task-1781559399261-1d2lqax35",
+        "title": "Art journaling — paint today's mood",
+        "description": "Express emotions through watercolours — no judgment!",
+        "category": "creative",
+        "priority": "medium",
+        "goldReward": 20,
+        "xpReward": 40,
+        "state": "completed",
+        "completed": true,
+        "listType": "individual",
+        "createdBy": "user-1781559398963-7y8apwl53",
+        "podId": "pod-1781559399073-rkr74fkxl",
+        "completedAt": "2026-06-15T21:36:39.495Z",
+        "completedBy": "Maya Moonwhisper"
+      }
+    ],
+    "createdAt": "2026-06-15T21:36:39.252Z"
+  }
+}
